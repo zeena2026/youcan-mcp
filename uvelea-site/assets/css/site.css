@@ -273,3 +273,5 @@ html[lang="ar"] .benefit-grid b { font-family: var(--arabic); font-weight: 700; 
 .cinema .chapter:last-child .beats { padding-bottom: 60vh; padding-bottom: 60svh; }
 .cinema .chapter:not(:last-child) .beats { padding-bottom: 100vh; padding-bottom: 100svh; }
 .cinema .chapter + .chapter .beats { padding-top: 120vh; padding-top: 120svh; }
+.display--sm { font-size: clamp(48px, 8vw, 104px); letter-spacing: .28em; margin-bottom: 12px; }
+html[lang="ar"] .display--sm { font-family: var(--serif); letter-spacing: .28em; }

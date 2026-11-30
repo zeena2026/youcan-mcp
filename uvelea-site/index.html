@@ -50,15 +50,16 @@
   </header>
 
   <main id="top">
-    <!-- ═════════ CINEMATIC: 3 scroll-scrubbed videos + 2 WebGL scenes ═════════ -->
+    <!-- ═════════ CINEMATIC: one continuous pull-back film (5 scroll-scrubbed clips,
+         each clip starts on the last frame of the previous one) + 2 WebGL scenes ═════════ -->
     <div class="cinema">
 
-      <!-- Chapter 1 — engraved lid → the case opens -->
-      <section class="chapter" data-scrub style="--len: 520vh" aria-label="UVELEA Eye">
+      <!-- Film 1 — deep inside the skin, cells at rest → skin surface, red light -->
+      <section class="chapter" data-scrub style="--len: 460vh" aria-label="UVELEA Eye">
         <div class="stage">
           <video muted playsinline preload="auto" disablepictureinpicture
-                 data-desktop="assets/video/chapter1-desktop.mp4" data-mobile="assets/video/chapter1-mobile.mp4"
-                 poster="assets/video/chapter1-desktop.jpg"></video>
+                 data-desktop="assets/video/film1-desktop.mp4" data-mobile="assets/video/film1-mobile.mp4"
+                 poster="assets/video/film1-desktop.jpg"></video>
           <div class="shade"></div>
         </div>
         <div class="beats">
@@ -69,57 +70,78 @@
             <p class="scroll-cue" data-i18n="c1.cue">مرّري للأسفل</p>
           </div></div>
           <div class="beat-track"><div class="beat">
-            <h2 class="title" data-i18n="c1.b2.t">منقوش بالليزر في المعدن</h2>
-            <p data-i18n="c1.b2.p">علبة من المعدن الفضي المصقول، يحمل غطاؤها اسم UVELEA.</p>
-          </div></div>
-          <div class="beat-track"><div class="beat">
-            <h2 class="title" data-i18n="c1.b3.t">افتحيها. تنفّسي.</h2>
-            <p data-i18n="c1.b3.p">لصقتان على شكل جناح تنتظرانك في الداخل.</p>
+            <h2 class="title" data-i18n="f1.t">في عمق الراحة</h2>
+            <p data-i18n="f1.p">كل شيء يبدأ بلحظة هدوء، تحت العينين.</p>
           </div></div>
         </div>
       </section>
 
-      <!-- Chapter 2 — macro on the patch -->
-      <section class="chapter" data-scrub style="--len: 480vh" aria-label="Lumière rouge + vibration">
+      <!-- Film 2 — the glowing patch on the skin → the whole relaxed face -->
+      <section class="chapter" data-scrub style="--len: 420vh" aria-label="Lumière rouge + vibration">
         <div class="stage">
           <video muted playsinline preload="auto" disablepictureinpicture
-                 data-desktop="assets/video/chapter2-desktop.mp4" data-mobile="assets/video/chapter2-mobile.mp4"
-                 poster="assets/video/chapter2-desktop.jpg"></video>
+                 data-desktop="assets/video/film2-desktop.mp4" data-mobile="assets/video/film2-mobile.mp4"
+                 poster="assets/video/film2-desktop.jpg"></video>
           <div class="shade"></div>
         </div>
         <div class="beats">
           <div class="beat-track"><div class="beat">
             <p class="eyebrow" data-i18n="c2.eyebrow">إحساسان، حركة واحدة</p>
-            <h2 class="title" data-i18n="c2.b1.t">ضوء أحمر</h2>
-            <p data-i18n="c2.b1.p">نقاط ضوء أحمر ناعمة على الوجه الملامس للبشرة.</p>
-          </div></div>
-          <div class="beat-track"><div class="beat">
-            <h2 class="title" data-i18n="c2.b2.t">اهتزاز لطيف</h2>
-            <p data-i18n="c2.b2.p">تدليك خفيف تحت العينين، لحظة استرخاء حقيقية.</p>
+            <h2 class="title" data-i18n="f2.t">ضوء أحمر واهتزاز لطيف</h2>
+            <p data-i18n="f2.p">نقاط ضوء أحمر ناعمة وتدليك خفيف، مباشرة تحت العينين.</p>
           </div></div>
         </div>
       </section>
 
-      <!-- Chapter 3 — hand, worn, recharge -->
-      <section class="chapter" data-scrub style="--len: 580vh" aria-label="Comment ça marche">
+      <!-- Film 3 — light switches off, she opens her eyes -->
+      <section class="chapter" data-scrub style="--len: 440vh" aria-label="Un regard plus frais">
         <div class="stage">
           <video muted playsinline preload="auto" disablepictureinpicture
-                 data-desktop="assets/video/chapter3-desktop.mp4" data-mobile="assets/video/chapter3-mobile.mp4"
-                 poster="assets/video/chapter3-desktop.jpg"></video>
+                 data-desktop="assets/video/film3-desktop.mp4" data-mobile="assets/video/film3-mobile.mp4"
+                 poster="assets/video/film3-desktop.jpg"></video>
           <div class="shade"></div>
         </div>
         <div class="beats">
           <div class="beat-track"><div class="beat">
-            <h2 class="title" data-i18n="c3.b1.t">لاسلكي تماماً</h2>
-            <p data-i18n="c3.b1.p">أخرجي اللصقتين من العلبة، بلا أسلاك وبلا يدين.</p>
+            <h2 class="title" data-i18n="f3a.t">أغمضي عينيك. استرخي.</h2>
+            <p data-i18n="f3a.p">بضع دقائق لك وحدك، ثم يتوقف الجهاز تلقائياً.</p>
           </div></div>
           <div class="beat-track"><div class="beat">
-            <h2 class="title" data-i18n="c3.b2.t">ضعيها وكمّلي يومك</h2>
-            <p data-i18n="c3.b2.p">تحت العينين، والعينان مغمضتان. استرخي.</p>
+            <h2 class="title" data-i18n="f3b.t">نظرة أكثر انتعاشاً</h2>
+            <p data-i18n="f3b.p">افتحي عينيك على لحظة راحة حقيقية.</p>
           </div></div>
+        </div>
+      </section>
+
+      <!-- Film 4 — pull back into her evening bedroom -->
+      <section class="chapter" data-scrub style="--len: 420vh" aria-label="Rituel du soir">
+        <div class="stage">
+          <video muted playsinline preload="auto" disablepictureinpicture
+                 data-desktop="assets/video/film4-desktop.mp4" data-mobile="assets/video/film4-mobile.mp4"
+                 poster="assets/video/film4-desktop.jpg"></video>
+          <div class="shade"></div>
+        </div>
+        <div class="beats">
           <div class="beat-track"><div class="beat">
-            <h2 class="title" data-i18n="c3.b3.t">تُشحن داخل علبتها</h2>
-            <p data-i18n="c3.b3.p">أعيدي اللصقتين إلى العلبة، والعلبة تُشحن بـ Type-⁠C.</p>
+            <h2 class="title" data-i18n="f4.t">طقسك المسائي</h2>
+            <p data-i18n="f4.p">لاسلكي تماماً: تضعينه وتكملين سهرتك.</p>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- Film 5 — the UVELEA case on the bedside table -->
+      <section class="chapter" data-scrub style="--len: 440vh" aria-label="UVELEA">
+        <div class="stage">
+          <video muted playsinline preload="auto" disablepictureinpicture
+                 data-desktop="assets/video/film5-desktop.mp4" data-mobile="assets/video/film5-mobile.mp4"
+                 poster="assets/video/film5-desktop.jpg"></video>
+          <div class="shade"></div>
+        </div>
+        <div class="beats">
+          <div class="beat-track"><div class="beat beat--low">
+            <p class="eyebrow">UVELEA Eye</p>
+            <h2 class="display display--sm">UVELEA</h2>
+            <p data-i18n="f5.p">علبة معدنية للشحن والتخزين، 86 غراماً فقط.</p>
           </div></div>
         </div>
       </section>
