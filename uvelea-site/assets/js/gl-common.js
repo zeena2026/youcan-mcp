@@ -1,0 +1,243 @@
+// Shared Three.js pieces: renderer, studio environment, and the product parts
+// (wing patch, charging case, Type-C cable) built from primitives.
+import * as THREE from 'three';
+import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
+
+export { THREE };
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+export function createStage(canvas, { fov = 32 } = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 100);
+
+  function resize() {
+    const w = canvas.clientWidth || canvas.parentElement.clientWidth;
+    const h = canvas.clientHeight || canvas.parentElement.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  return { renderer, scene, camera, resize };
+}
+
+/* ── materials ── */
+export function brushedTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#c9cdd3';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2600; i++) {
+    const y = Math.random() * 512;
+    const l = Math.random() < 0.5;
+    g.strokeStyle = l ? `rgba(255,255,255,${Math.random() * 0.14})` : `rgba(60,64,72,${Math.random() * 0.09})`;
+    g.lineWidth = Math.random() * 1.2 + 0.2;
+    g.beginPath();
+    const x = Math.random() * 512;
+    g.moveTo(x - 200, y); g.lineTo(x + 200, y + (Math.random() - 0.5) * 2);
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+
+export const materials = () => {
+  const brushed = brushedTexture();
+  return {
+    chrome: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.18 }),
+    brushed: new THREE.MeshStandardMaterial({ color: 0xffffff, map: brushed, metalness: 1, roughness: 0.34 }),
+    blackInside: new THREE.MeshStandardMaterial({ color: 0x0c0c0f, metalness: 0.1, roughness: 0.7 }),
+    face: new THREE.MeshStandardMaterial({
+      color: 0x2a0408, metalness: 0.3, roughness: 0.12,
+      emissive: 0x7a0a18, emissiveIntensity: 0.4,
+    }),
+    led: new THREE.MeshStandardMaterial({ color: 0xff3048, emissive: 0xff1f3d, emissiveIntensity: 3 }),
+    plot: new THREE.MeshStandardMaterial({ color: 0xe8e8ea, metalness: 1, roughness: 0.25 }),
+    cable: new THREE.MeshStandardMaterial({ color: 0xf2f2f2, metalness: 0, roughness: 0.45 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xd8b25a, metalness: 1, roughness: 0.3 }),
+  };
+};
+
+/* ── wing patch ── */
+function wingShape(s = 1) {
+  const sh = new THREE.Shape();
+  const p = (x, y) => [x * s, y * s];
+  sh.moveTo(...p(0.05, 1.3));
+  sh.bezierCurveTo(...p(0.72, 1.32), ...p(0.86, 0.5), ...p(0.62, -0.18));
+  sh.bezierCurveTo(...p(0.4, -0.85), ...p(0.05, -1.32), ...p(-0.28, -1.28));
+  sh.bezierCurveTo(...p(-0.5, -1.24), ...p(-0.42, -0.98), ...p(-0.26, -0.72));
+  sh.bezierCurveTo(...p(-0.1, -0.44), ...p(-0.58, 0.12), ...p(-0.58, 0.62));
+  sh.bezierCurveTo(...p(-0.58, 1.08), ...p(-0.32, 1.29), ...p(0.05, 1.3));
+  return sh;
+}
+// LED points sit along the inner curve of the wing (skin side)
+const LED_POINTS = [[0.12, 0.95], [0.42, 0.72], [-0.2, 0.55], [0.28, 0.32], [0.02, 0.05], [0.3, -0.25], [0.05, -0.55], [-0.12, -0.9]];
+const PLOT_POINTS = [[0.08, 0.68], [0.12, -0.38]];
+
+export function createPatch(m, { scale = 1 } = {}) {
+  const g = new THREE.Group();
+  const depth = 0.14;
+  const rim = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(wingShape(1), { depth, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 8, curveSegments: 48 }),
+    m.chrome,
+  );
+  g.add(rim);
+  const faceZ = depth + 0.072;
+  const face = new THREE.Mesh(new THREE.ShapeGeometry(wingShape(0.84), 48), m.face);
+  face.position.set(-0.01, 0.0, faceZ);
+  g.add(face);
+  const ledGeo = new THREE.SphereGeometry(0.055, 16, 12);
+  const leds = LED_POINTS.map(([x, y]) => {
+    const l = new THREE.Mesh(ledGeo, m.led);
+    l.position.set(x, y, faceZ);
+    l.scale.z = 0.5;
+    g.add(l);
+    return l;
+  });
+  const plotGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.04, 32);
+  for (const [x, y] of PLOT_POINTS) {
+    const p = new THREE.Mesh(plotGeo, m.plot);
+    p.rotation.x = Math.PI / 2;
+    p.position.set(x, y, faceZ + 0.015);
+    g.add(p);
+  }
+  g.scale.setScalar(scale);
+  g.userData = { leds, face };
+  return g;
+}
+
+/* ── charging case (closed or open) ── */
+async function lidDecalTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1024;
+  const g = c.getContext('2d');
+  try { await document.fonts.load('500 120px "Cormorant Garamond"'); await document.fonts.load('400 60px "Jost"'); } catch {}
+  // engraved UVELEA, manually letter-spaced
+  const word = 'UVELEA';
+  g.font = '500 128px "Cormorant Garamond", serif';
+  g.textBaseline = 'middle';
+  const spacing = 52;
+  const widths = [...word].map((ch) => g.measureText(ch).width);
+  const total = widths.reduce((a, b) => a + b, 0) + spacing * (word.length - 1);
+  let x = 512 - total / 2;
+  [...word].forEach((ch, i) => {
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(ch, x + 2, 392 + 2); // light catch
+    g.fillStyle = 'rgba(52,55,62,.92)'; g.fillText(ch, x, 392);
+    x += widths[i] + spacing;
+  });
+  // black "Eye massager" label (kept from the original lid)
+  const w = 420, h = 92, lx = 512 - w / 2, ly = 520;
+  g.fillStyle = '#0b0b0d';
+  g.beginPath(); g.roundRect(lx, ly, w, h, 18); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#f5f5f5';
+  g.font = '400 50px "Jost", sans-serif';
+  g.textAlign = 'center';
+  g.fillText('Eye massager', 512, ly + h / 2 + 2);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+export function createCase(m, { open = 0 } = {}) {
+  const W = 1.6, baseH = 0.34, lidH = 0.2, r = 0.2;
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new RoundedBoxGeometry(W, baseH, W, 6, r * 0.8), m.brushed);
+  base.position.y = baseH / 2;
+  g.add(base);
+
+  // black interior + two patches when the lid is open
+  if (open > 0) {
+    const inner = new THREE.Mesh(new RoundedBoxGeometry(W - 0.16, 0.04, W - 0.16, 4, 0.14), m.blackInside);
+    inner.position.y = baseH + 0.001;
+    g.add(inner);
+    // patches lie face-up in their slots, mirrored head-to-tail
+    for (const side of [-1, 1]) {
+      const slot = new THREE.Group();
+      const p = createPatch(m, { scale: 0.26 });
+      p.rotation.x = -Math.PI / 2;
+      if (side < 0) p.scale.x *= -1;
+      slot.add(p);
+      slot.rotation.y = side * 0.55;
+      slot.position.set(side * 0.36, baseH + 0.03, 0.12);
+      g.add(slot);
+    }
+  }
+
+  // lid hinged on the back edge
+  const hinge = new THREE.Group();
+  hinge.position.set(0, baseH + 0.012, -W / 2);
+  const lid = new THREE.Group();
+  const lidMesh = new THREE.Mesh(new RoundedBoxGeometry(W, lidH, W, 6, r * 0.8), m.brushed);
+  lidMesh.position.set(0, lidH / 2, W / 2);
+  lid.add(lidMesh);
+  const decal = new THREE.Mesh(
+    new THREE.PlaneGeometry(W * 0.86, W * 0.86),
+    new THREE.MeshStandardMaterial({ transparent: true, metalness: 0.55, roughness: 0.32 }),
+  );
+  decal.rotation.x = -Math.PI / 2;
+  decal.position.set(0, lidH + 0.002, W / 2);
+  lidDecalTexture().then((t) => { decal.material.map = t; decal.material.needsUpdate = true; });
+  lid.add(decal);
+  hinge.add(lid);
+  hinge.rotation.x = -open * 1.75;
+  g.add(hinge);
+
+  // centre the group on its own bounding box
+  g.position.y = -(baseH + lidH) / 2;
+  const holder = new THREE.Group();
+  holder.add(g);
+  return holder;
+}
+
+/* ── USB Type-C cable ── */
+export function createCable(m) {
+  const g = new THREE.Group();
+  const pts = [];
+  for (let i = 0; i <= 120; i++) {
+    const t = (i / 120) * Math.PI * 4.2;
+    const r = 0.62 - i * 0.0018;
+    pts.push(new THREE.Vector3(Math.cos(t) * r, (i / 120) * 0.5 - 0.25, Math.sin(t) * r));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 400, 0.045, 12, false), m.cable));
+  // two Type-C plugs at the ends
+  for (const end of [0, 1]) {
+    const p = curve.getPointAt(end);
+    const tan = curve.getTangentAt(end).multiplyScalar(end ? 1 : -1);
+    const plug = new THREE.Group();
+    const housing = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.36, 0.1, 4, 0.04), m.cable);
+    const metal = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.14, 0.05, 4, 0.024), m.chrome);
+    metal.position.y = 0.24;
+    plug.add(housing, metal);
+    plug.position.copy(p).addScaledVector(tan, 0.16);
+    plug.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+    g.add(plug);
+  }
+  return g;
+}
+
+export function supportsWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch { return false; }
+}
