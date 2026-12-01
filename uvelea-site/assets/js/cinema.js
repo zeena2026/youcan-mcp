@@ -34,6 +34,7 @@ export function initCinema({ glFactories = {} } = {}) {
   /* ── measure (layout reads happen only here and on resize) ── */
   let vh = innerHeight;
   let cinemaBottom = 0;
+  let lightFrom = 0;
   function measure() {
     vh = innerHeight;
     for (const c of chapters) {
@@ -43,6 +44,9 @@ export function initCinema({ glFactories = {} } = {}) {
     }
     const cr = cinemaEl.getBoundingClientRect();
     cinemaBottom = cr.bottom + scrollY;
+    // the header turns light as soon as the warm WebGL studio has faded in
+    const firstGl = chapters.find((c) => c.glKind || c.el.dataset.gl);
+    lightFrom = firstGl ? firstGl.top + vh * CROSSFADE_VH : cinemaBottom;
     for (const c of chapters) c.gl?.resize();
   }
 
@@ -135,15 +139,15 @@ export function initCinema({ glFactories = {} } = {}) {
         const fadeOut = clamp((track.bottom - r.bottom) / (vh * 0.3));
         const o = Math.min(fadeIn, fadeOut);
         b.style.setProperty('--o', o.toFixed(3));
+        b._o = o;
       }
 
       if (c.video) scrub(c);
-      if (c.gl) c.gl.render(c.progress, now / 1000, reduced.matches);
+      if (c.gl) c.gl.render(c.progress, now / 1000, reduced.matches, c.beats.map((b) => b._o || 0));
     }
 
     // header + floating bar state
-    const pastCinema = y + 64 > cinemaBottom;
-    topbar.classList.toggle('is-light', pastCinema);
+    topbar.classList.toggle('is-light', y + 64 > lightFrom);
     if (floatbar) {
       const orderTop = orderEl.getBoundingClientRect().top;
       floatbar.classList.toggle('is-on', y > cinemaBottom - vh * 0.5 && orderTop > vh * 0.6);

@@ -124,7 +124,18 @@ function initForm() {
   });
 }
 
+/* ── scroll reveal for content sections (no library) ── */
+function initReveal() {
+  if (!('IntersectionObserver' in window)) return;
+  html.classList.add('js-reveal');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+}
+
 /* ── boot ── */
+initReveal();
 for (const el of document.querySelectorAll('[data-i18n]')) SOURCE[el.dataset.i18n] ??= el.textContent;
 for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
 document.querySelector('[data-year]').textContent = new Date().getFullYear();

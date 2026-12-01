@@ -27,7 +27,7 @@ export function createCarouselScene(canvas, { dir = 'rtl' } = {}) {
   right.position.x = 0.6; right.rotation.z = -0.25; right.scale.x *= -1;
   pair.add(left, right);
   m.led.emissiveIntensity = 3.2;
-  m.face.emissiveIntensity = 0.55;
+  m.face.emissiveIntensity = 0.3;
 
   // station 3 — Type-C cable
   const cable = createCable(m);
@@ -36,8 +36,8 @@ export function createCarouselScene(canvas, { dir = 'rtl' } = {}) {
 
   // station 4 — open case with both patches inside
   const open = createCase(m, { open: 1 });
-  open.rotation.x = 0.5;
-  open.scale.setScalar(1.0);
+  open.rotation.x = 0.62;
+  open.scale.setScalar(0.8);
 
   const items = [closed, pair, cable, open];
   const holders = items.map((obj, i) => {
@@ -57,9 +57,9 @@ export function createCarouselScene(canvas, { dir = 'rtl' } = {}) {
     c.width = c.height = 256;
     const g = c.getContext('2d');
     const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grd.addColorStop(0, 'rgba(70,70,80,.55)');
-    grd.addColorStop(0.55, 'rgba(40,40,48,.25)');
-    grd.addColorStop(1, 'rgba(19,19,22,0)');
+    grd.addColorStop(0, 'rgba(110,74,50,.32)');
+    grd.addColorStop(0.55, 'rgba(130,92,66,.12)');
+    grd.addColorStop(1, 'rgba(130,92,66,0)');
     g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
@@ -71,11 +71,14 @@ export function createCarouselScene(canvas, { dir = 'rtl' } = {}) {
   floor.position.y = -1.05;
   scene.add(floor);
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  const key = new THREE.DirectionalLight(0xfff0e0, 1.7);
   key.position.set(-3, 5, 6);
+  const fill = new THREE.DirectionalLight(0xffe2cc, 0.5);
+  fill.position.set(4, 1, 3);
+  scene.add(fill);
   const rim = new THREE.PointLight(0xff2a44, 8, 10, 1.5);
   rim.position.set(2.5, 1.5, -1.5);
-  scene.add(key, rim, new THREE.AmbientLight(0xffffff, 0.12));
+  scene.add(key, rim, new THREE.AmbientLight(0xfff4ea, 0.3));
 
   let side = dir === 'rtl' ? -1 : 1;
 
@@ -87,16 +90,21 @@ export function createCarouselScene(canvas, { dir = 'rtl' } = {}) {
     floor.position.x = ring.position.x;
   }
 
-  function render(p, t, reduced) {
+  let turnNow = 0;
+  function render(p, t, reduced, captions = []) {
     const idle = reduced ? 0 : t;
     const n = items.length;
-    // Station k sits in front while caption k is pinned. Caption centres land at
-    // p ≈ FIRST + k * STEP (from the chapter length and .beats padding in CSS);
-    // the ring turns only in the middle of each gap, so every station dwells.
-    const FIRST = 0.29, STEP = 0.207;
-    const s = clamp((p - FIRST) / STEP, 0, n - 1);
-    const i = Math.min(n - 2, Math.floor(s));
-    const turn = i + ease(smooth(0.3, 0.7, s - i));
+    // Station k faces the camera while caption k is on screen: the target is the
+    // opacity-weighted caption index, so the ring always matches the text,
+    // whatever the chapter length or screen size. Between captions it holds.
+    const total = captions.reduce((a, o) => a + o, 0);
+    if (total > 0.15) {
+      const target = captions.reduce((a, o, k) => a + o * k, 0) / total;
+      turnNow += (target - turnNow) * 0.12;
+    } else if (p < 0.05) {
+      turnNow += (0 - turnNow) * 0.12;
+    }
+    const turn = clamp(turnNow, 0, n - 1);
     ring.rotation.y = -turn * (Math.PI * 2 / n);
 
     holders.forEach((h, k) => {

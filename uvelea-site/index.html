@@ -148,7 +148,7 @@
 
       <!-- WebGL scene A — floating-bar reveal (patch + 3 level bars) -->
       <section class="chapter chapter--gl" id="levels" data-gl="bars" style="--len: 460vh" aria-label="3 niveaux">
-        <div class="stage stage--grid">
+        <div class="stage stage--warm">
           <canvas class="gl" aria-hidden="true"></canvas>
           <img class="gl-fallback" src="assets/img/uvelea-eye-05-detail.webp" alt="" loading="lazy">
         </div>
@@ -171,7 +171,7 @@
 
       <!-- WebGL scene B — packaging carousel -->
       <section class="chapter chapter--gl" id="coffret" data-gl="carousel" style="--len: 640vh" aria-label="Le coffret">
-        <div class="stage stage--grid">
+        <div class="stage stage--warm">
           <canvas class="gl" aria-hidden="true"></canvas>
           <img class="gl-fallback" src="assets/img/uvelea-eye-01-packshot.webp" alt="" loading="lazy">
         </div>
@@ -200,14 +200,22 @@
       </section>
     </div>
 
-    <!-- ═════════ PRODUCT CONTENT ═════════ -->
+    <!-- ═════════ PRODUCT CONTENT — warm luxe, continues the film's evening light ═════════ -->
     <section class="intro" id="produit">
       <div class="wrap intro__grid">
-        <figure class="card-img"><img src="assets/img/uvelea-eye-03-lifestyle.webp" width="1200" height="1490" alt="UVELEA Eye" loading="lazy"></figure>
-        <div class="intro__copy">
+        <figure class="frame frame--tall" data-reveal>
+          <img src="assets/img/uvelea-eye-k6-coffret.webp" width="1000" height="1250" alt="UVELEA Eye" loading="lazy">
+        </figure>
+        <div class="intro__copy" data-reveal>
           <p class="eyebrow">UVELEA Eye</p>
-          <h2 class="h2" data-i18n="intro.t">لصقات مساج للعين بالضوء الأحمر والاهتزاز</h2>
-          <p data-i18n="intro.p">لصقتان لاسلكيتان على شكل جناح، توضعان تحت العينين وتجمعان بين الضوء الأحمر والاهتزاز اللطيف بثلاث مستويات. تُشحنان داخل علبة معدنية أنيقة بوزن 86 غرام فقط، لتمنح عينيك لحظة راحة في أي مكان.</p>
+          <h2 class="h2 h2--xl" data-i18n="intro.t">لصقات مساج للعين بالضوء الأحمر والاهتزاز</h2>
+          <span class="rule" aria-hidden="true"></span>
+          <p class="lead" data-i18n="intro.p">لصقتان لاسلكيتان على شكل جناح، توضعان تحت العينين وتجمعان بين الضوء الأحمر والاهتزاز اللطيف بثلاث مستويات. تُشحنان داخل علبة معدنية أنيقة بوزن 86 غرام فقط، لتمنح عينيك لحظة راحة في أي مكان.</p>
+          <ul class="chips">
+            <li data-i18n="bn.1.t">لاسلكي تماماً</li>
+            <li data-i18n="bn.3.t">3 مستويات</li>
+            <li data-i18n="bn.5.t">86 غ فقط</li>
+          </ul>
           <div class="price" data-price hidden>
             <span class="price__now" data-price-now></span>
             <s class="price__was" data-price-was></s>
@@ -219,31 +227,38 @@
     </section>
 
     <section class="problem">
-      <div class="wrap narrow">
-        <h2 class="h2" data-i18n="pb.t">عيونك عيانين من التيليفون؟</h2>
+      <img class="problem__bg" src="assets/img/uvelea-eye-k5-chambre.webp" width="1920" height="1086" alt="" loading="lazy">
+      <div class="wrap narrow problem__copy" data-reveal>
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <h2 class="h2 h2--xl" data-i18n="pb.t">عيونك عيانين من التيليفون؟</h2>
         <p data-i18n="pb.p">ساعات أمام الشاشات، نوم قليل، أيام طويلة… منطقة تحت العينين تستحق هي أيضاً لحظة راحة. UVELEA Eye يحوّل بضع دقائق من يومك إلى طقس هادئ لنظرة أكثر انتعاشاً.</p>
       </div>
     </section>
 
     <section class="benefits">
       <div class="wrap">
-        <h2 class="h2 center" data-i18n="bn.t">لماذا UVELEA Eye</h2>
-        <ul class="benefit-grid">
-          <li><b data-i18n="bn.1.t">لاسلكي تماماً</b><span data-i18n="bn.1.p">تضعينه وتكملين يومك</span></li>
-          <li><b data-i18n="bn.2.t">ضوء أحمر + اهتزاز</b><span data-i18n="bn.2.p">إحساسان لطيفان في جهاز واحد</span></li>
-          <li><b data-i18n="bn.3.t">3 مستويات</b><span data-i18n="bn.3.p">بزر واحد، مع إيقاف تلقائي</span></li>
-          <li><b data-i18n="bn.4.t">علبة معدنية</b><span data-i18n="bn.4.p">للشحن والتخزين، شحن Type-⁠C</span></li>
-          <li><b data-i18n="bn.5.t">86 غ فقط</b><span data-i18n="bn.5.p">مثالي للسفر والمكتب</span></li>
-          <li><b data-i18n="bn.6.t">مع كريمك المفضل</b><span data-i18n="bn.6.p">يُستعمل مع كريم محيط العين</span></li>
-        </ul>
+        <header class="sec-head" data-reveal>
+          <p class="eyebrow">UVELEA Eye</p>
+          <h2 class="h2 h2--xl" data-i18n="bn.t">لماذا UVELEA Eye</h2>
+        </header>
+        <ol class="benefit-grid">
+          <li data-reveal><span class="num">01</span><b data-i18n="bn.1.t">لاسلكي تماماً</b><span data-i18n="bn.1.p">تضعينه وتكملين يومك</span></li>
+          <li data-reveal><span class="num">02</span><b data-i18n="bn.2.t">ضوء أحمر + اهتزاز</b><span data-i18n="bn.2.p">إحساسان لطيفان في جهاز واحد</span></li>
+          <li data-reveal><span class="num">03</span><b data-i18n="bn.3.t">3 مستويات</b><span data-i18n="bn.3.p">بزر واحد، مع إيقاف تلقائي</span></li>
+          <li data-reveal><span class="num">04</span><b data-i18n="bn.4.t">علبة معدنية</b><span data-i18n="bn.4.p">للشحن والتخزين، شحن Type-⁠C</span></li>
+          <li data-reveal><span class="num">05</span><b data-i18n="bn.5.t">86 غ فقط</b><span data-i18n="bn.5.p">مثالي للسفر والمكتب</span></li>
+          <li data-reveal><span class="num">06</span><b data-i18n="bn.6.t">مع كريمك المفضل</b><span data-i18n="bn.6.p">يُستعمل مع كريم محيط العين</span></li>
+        </ol>
       </div>
     </section>
 
-    <section class="split">
+    <section class="split specs-sec">
       <div class="wrap split__grid">
-        <figure class="card-img"><img src="assets/img/uvelea-eye-02-gravure.webp" width="1200" height="1490" alt="" loading="lazy"></figure>
-        <div>
-          <h2 class="h2" data-i18n="sf.t">بلا أسلاك، في كل مكان</h2>
+        <figure class="frame" data-reveal><img src="assets/img/uvelea-eye-k2-lumiere.webp" width="1000" height="1250" alt="" loading="lazy"></figure>
+        <div data-reveal>
+          <p class="eyebrow">UVELEA Eye</p>
+          <h2 class="h2 h2--xl" data-i18n="sf.t">بلا أسلاك، في كل مكان</h2>
+          <span class="rule" aria-hidden="true"></span>
           <dl class="specs">
             <div><dt data-i18n="sp.levels">المستويات</dt><dd data-i18n="sp.levels.v">3 (أخضر · أصفر · أحمر)</dd></div>
             <div><dt data-i18n="sp.battery">البطارية</dt><dd data-i18n="sp.battery.v">30 mAh · حوالي ساعة استعمال</dd></div>
@@ -257,61 +272,69 @@
     </section>
 
     <section class="howto" id="utilisation">
-      <div class="wrap split__grid">
-        <figure class="card-img"><img src="assets/img/uvelea-eye-s5-porte.webp" width="1000" height="1768" alt="" loading="lazy"></figure>
+      <div class="wrap howto__grid">
+        <figure class="frame frame--sticky" data-reveal><img src="assets/img/uvelea-eye-k3-face.webp" width="1000" height="1250" alt="" loading="lazy"></figure>
         <div>
-          <h2 class="h2" data-i18n="ht.t">طريقة الاستعمال</h2>
+          <header data-reveal>
+            <p class="eyebrow">UVELEA Eye</p>
+            <h2 class="h2 h2--xl" data-i18n="ht.t">طريقة الاستعمال</h2>
+          </header>
           <ol class="steps">
-            <li data-i18n="ht.1">نظّفي محيط العينين، وضعي كريم العين إن رغبتِ.</li>
-            <li data-i18n="ht.2">أخرجي اللصقتين من العلبة.</li>
-            <li data-i18n="ht.3">ضغطة طويلة على الزر للتشغيل.</li>
-            <li data-i18n="ht.4">ضغطة قصيرة لاختيار المستوى: 1 (أخضر)، 2 (أصفر)، 3 (أحمر). ابدئي بالمستوى 1.</li>
-            <li data-i18n="ht.5">ضعي اللصقتين تحت العينين، والعينان مغمضتان، واسترخي. يتوقف الجهاز تلقائياً.</li>
-            <li data-i18n="ht.6">أعيدي اللصقتين إلى العلبة لشحنهما. اشحني العلبة بكابل USB Type-⁠C ‏(5V 1A).</li>
+            <li data-reveal data-i18n="ht.1">نظّفي محيط العينين، وضعي كريم العين إن رغبتِ.</li>
+            <li data-reveal data-i18n="ht.2">أخرجي اللصقتين من العلبة.</li>
+            <li data-reveal data-i18n="ht.3">ضغطة طويلة على الزر للتشغيل.</li>
+            <li data-reveal data-i18n="ht.4">ضغطة قصيرة لاختيار المستوى: 1 (أخضر)، 2 (أصفر)، 3 (أحمر). ابدئي بالمستوى 1.</li>
+            <li data-reveal data-i18n="ht.5">ضعي اللصقتين تحت العينين، والعينان مغمضتان، واسترخي. يتوقف الجهاز تلقائياً.</li>
+            <li data-reveal data-i18n="ht.6">أعيدي اللصقتين إلى العلبة لشحنهما. اشحني العلبة بكابل USB Type-⁠C ‏(5V 1A).</li>
           </ol>
+          <aside class="care" data-reveal>
+            <h3 class="h3" data-i18n="cr.t">احتياطات</h3>
+            <ul class="care-list">
+              <li data-i18n="cr.1">أبقي عينيك مغمضتين، لا تنظري إلى الضوء مباشرة، ولا تضعي اللصقات على الجفن أو على العين.</li>
+              <li data-i18n="cr.2">لا تستعمليه على بشرة متهيجة أو مجروحة أو بعد علاج تجميلي حديث.</li>
+              <li data-i18n="cr.3">في حالة الحمل، أو مشكلة في العين، أو عملية حديثة حول العينين، أو جهاز تنظيم ضربات القلب، استشيري الطبيب قبل الاستعمال.</li>
+              <li data-i18n="cr.4">توقفي عن الاستعمال عند الشعور بانزعاج أو احمرار مستمر.</li>
+              <li data-i18n="cr.5">بعيداً عن متناول الأطفال. لا يُغمر في الماء. يُنظّف بقطعة قماش جافة.</li>
+            </ul>
+          </aside>
         </div>
       </div>
     </section>
 
-    <section class="care">
-      <div class="wrap narrow">
-        <h2 class="h3" data-i18n="cr.t">احتياطات</h2>
-        <ul class="care-list">
-          <li data-i18n="cr.1">أبقي عينيك مغمضتين، لا تنظري إلى الضوء مباشرة، ولا تضعي اللصقات على الجفن أو على العين.</li>
-          <li data-i18n="cr.2">لا تستعمليه على بشرة متهيجة أو مجروحة أو بعد علاج تجميلي حديث.</li>
-          <li data-i18n="cr.3">في حالة الحمل، أو مشكلة في العين، أو عملية حديثة حول العينين، أو جهاز تنظيم ضربات القلب، استشيري الطبيب قبل الاستعمال.</li>
-          <li data-i18n="cr.4">توقفي عن الاستعمال عند الشعور بانزعاج أو احمرار مستمر.</li>
-          <li data-i18n="cr.5">بعيداً عن متناول الأطفال. لا يُغمر في الماء. يُنظّف بقطعة قماش جافة.</li>
-        </ul>
-      </div>
-    </section>
-
     <section class="reviews">
-      <div class="wrap narrow center">
-        <h2 class="h2" data-i18n="rv.t">آراء الزبونات</h2>
+      <div class="wrap narrow center" data-reveal>
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <h2 class="h2 h2--xl" data-i18n="rv.t">آراء الزبونات</h2>
         <!-- Only real customer reviews go here. -->
-        <p class="muted" data-i18n="rv.empty">كوني من الأوائل في تجربة UVELEA Eye ومشاركة رأيك.</p>
+        <p class="lead" data-i18n="rv.empty">كوني من الأوائل في تجربة UVELEA Eye ومشاركة رأيك.</p>
       </div>
     </section>
 
     <section class="faq">
-      <div class="wrap narrow">
-        <h2 class="h2 center" data-i18n="fq.t">أسئلة شائعة</h2>
-        <details><summary data-i18n="fq.1.q">كيف أدفع؟</summary><p data-i18n="fq.1.a">الدفع عند الاستلام في كل أنحاء الجزائر.</p></details>
-        <details><summary data-i18n="fq.2.q">هل يجب أن أمسكه بيدي؟</summary><p data-i18n="fq.2.a">لا، اللصقات لاسلكية: تضعينها تحت العينين فقط.</p></details>
-        <details><summary data-i18n="fq.3.q">كم تدوم البطارية؟</summary><p data-i18n="fq.3.a">حوالي ساعة من الاستعمال في كل شحنة.</p></details>
-        <details><summary data-i18n="fq.4.q">كيف أشحنه؟</summary><p data-i18n="fq.4.a">تعيدين اللصقتين إلى العلبة، والعلبة تُشحن بكابل USB Type-⁠C.</p></details>
-        <details><summary data-i18n="fq.5.q">هل أستطيع استعماله مع الكريم؟</summary><p data-i18n="fq.5.a">نعم، يُنصح باستعماله مع كريم محيط العين.</p></details>
-        <details><summary data-i18n="fq.6.q">هل هو قوي؟</summary><p data-i18n="fq.6.a">الاهتزاز يُضبط على 3 مستويات، ونبدأ دائماً بالمستوى 1.</p></details>
+      <div class="wrap faq__grid">
+        <header class="sec-head" data-reveal>
+          <p class="eyebrow">UVELEA Eye</p>
+          <h2 class="h2 h2--xl" data-i18n="fq.t">أسئلة شائعة</h2>
+          <figure class="frame frame--small"><img src="assets/img/uvelea-eye-k4-regard.webp" width="1000" height="1250" alt="" loading="lazy"></figure>
+        </header>
+        <div class="faq__list" data-reveal>
+          <details><summary data-i18n="fq.1.q">كيف أدفع؟</summary><p data-i18n="fq.1.a">الدفع عند الاستلام في كل أنحاء الجزائر.</p></details>
+          <details><summary data-i18n="fq.2.q">هل يجب أن أمسكه بيدي؟</summary><p data-i18n="fq.2.a">لا، اللصقات لاسلكية: تضعينها تحت العينين فقط.</p></details>
+          <details><summary data-i18n="fq.3.q">كم تدوم البطارية؟</summary><p data-i18n="fq.3.a">حوالي ساعة من الاستعمال في كل شحنة.</p></details>
+          <details><summary data-i18n="fq.4.q">كيف أشحنه؟</summary><p data-i18n="fq.4.a">تعيدين اللصقتين إلى العلبة، والعلبة تُشحن بكابل USB Type-⁠C.</p></details>
+          <details><summary data-i18n="fq.5.q">هل أستطيع استعماله مع الكريم؟</summary><p data-i18n="fq.5.a">نعم، يُنصح باستعماله مع كريم محيط العين.</p></details>
+          <details><summary data-i18n="fq.6.q">هل هو قوي؟</summary><p data-i18n="fq.6.a">الاهتزاز يُضبط على 3 مستويات، ونبدأ دائماً بالمستوى 1.</p></details>
+        </div>
       </div>
     </section>
 
     <!-- ═════════ COD ORDER FORM ═════════ -->
     <section class="order" id="commander">
       <div class="wrap order__grid">
-        <figure class="card-img card-img--dark"><img src="assets/img/uvelea-eye-01-packshot.webp" width="1024" height="1024" alt="UVELEA Eye" loading="lazy"></figure>
-        <form class="order-form" novalidate data-order-form>
-          <h2 class="h2" data-i18n="of.t">اطلبي UVELEA Eye</h2>
+        <figure class="frame frame--sticky" data-reveal><img src="assets/img/uvelea-eye-01-packshot.webp" width="1024" height="1024" alt="UVELEA Eye" loading="lazy"></figure>
+        <form class="order-form" novalidate data-order-form data-reveal>
+          <p class="eyebrow">UVELEA Eye</p>
+          <h2 class="h2 h2--xl" data-i18n="of.t">اطلبي UVELEA Eye</h2>
           <p class="muted" data-i18n="of.sub">املئي الاستمارة، وسنتصل بك لتأكيد الطلب. الدفع عند الاستلام.</p>
           <div class="price" data-price hidden><span class="price__now" data-price-now></span><s class="price__was" data-price-was></s></div>
 
@@ -348,10 +371,10 @@
   </main>
 
   <footer class="foot">
-    <div class="wrap foot__row">
-      <span class="logo">UVELEA</span>
-      <span class="muted" data-i18n="ft.note">منتج للعناية والاسترخاء، ليس جهازاً طبياً.</span>
-      <span class="muted">© <span data-year></span> UVELEA</span>
+    <div class="wrap foot__inner">
+      <span class="foot__logo">UVELEA</span>
+      <p class="foot__note" data-i18n="ft.note">منتج للعناية والاسترخاء، ليس جهازاً طبياً.</p>
+      <p class="foot__copy">© <span data-year></span> UVELEA</p>
     </div>
   </footer>
 

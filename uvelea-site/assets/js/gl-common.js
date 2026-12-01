@@ -14,7 +14,7 @@ export function createStage(canvas, { fov = 32 } = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -58,16 +58,53 @@ export function brushedTexture() {
   return t;
 }
 
+function glowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.18, 'rgba(255,200,200,.85)');
+  grd.addColorStop(0.45, 'rgba(255,90,100,.28)');
+  grd.addColorStop(1, 'rgba(255,60,80,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/* soft warm contact shadow under an object (a radial gradient on a plane) */
+export function createContactShadow(w = 3, d = 1.6, opacity = 0.5) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grd.addColorStop(0, `rgba(96,62,40,${opacity})`);
+  grd.addColorStop(0.5, `rgba(120,82,56,${opacity * 0.35})`);
+  grd.addColorStop(1, 'rgba(120,82,56,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+  mesh.rotation.x = -Math.PI / 2;
+  return mesh;
+}
+
 export const materials = () => {
   const brushed = brushedTexture();
   return {
-    chrome: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.18 }),
-    brushed: new THREE.MeshStandardMaterial({ color: 0xffffff, map: brushed, metalness: 1, roughness: 0.34 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xe4e6ea, metalness: 1, roughness: 0.14 }),
+    brushed: new THREE.MeshStandardMaterial({ color: 0xdadde2, map: brushed, metalness: 1, roughness: 0.34 }),
     blackInside: new THREE.MeshStandardMaterial({ color: 0x0c0c0f, metalness: 0.1, roughness: 0.7 }),
-    face: new THREE.MeshStandardMaterial({
-      color: 0x2a0408, metalness: 0.3, roughness: 0.12,
-      emissive: 0x7a0a18, emissiveIntensity: 0.4,
+    // ruby lacquer: clear-coated, deep red, faint inner glow
+    face: new THREE.MeshPhysicalMaterial({
+      color: 0x2a0307, metalness: 0.1, roughness: 0.35,
+      clearcoat: 0.7, clearcoatRoughness: 0.12, envMapIntensity: 0.6,
+      emissive: 0x6a0814, emissiveIntensity: 0.25,
     }),
+    // soft light halo around each LED (camera-facing sprite)
+    halo: new THREE.SpriteMaterial({ map: glowTexture(), color: 0xff3a4e, transparent: true, depthWrite: false, opacity: 0.9 }),
+    // frosted glass and champagne metal for the warm studio scenes
+    glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.32, transmission: 1, thickness: 0.6, ior: 1.45, clearcoat: 1, clearcoatRoughness: 0.15 }),
+    champagne: new THREE.MeshStandardMaterial({ color: 0xdcc3a3, metalness: 1, roughness: 0.26 }),
     led: new THREE.MeshStandardMaterial({ color: 0xff3048, emissive: 0xff1f3d, emissiveIntensity: 3 }),
     plot: new THREE.MeshStandardMaterial({ color: 0xe8e8ea, metalness: 1, roughness: 0.25 }),
     cable: new THREE.MeshStandardMaterial({ color: 0xf2f2f2, metalness: 0, roughness: 0.45 }),
@@ -109,6 +146,10 @@ export function createPatch(m, { scale = 1 } = {}) {
     l.position.set(x, y, faceZ);
     l.scale.z = 0.5;
     g.add(l);
+    const h = new THREE.Sprite(m.halo);
+    h.position.set(x, y, faceZ + 0.03);
+    h.scale.setScalar(0.46);
+    g.add(h);
     return l;
   });
   const plotGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.04, 32);
