@@ -5,13 +5,17 @@ import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 
 export { THREE };
+// phones / low-power devices: lighter materials
+export const LITE = Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 8) <= 4;
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 export function createStage(canvas, { fov = 32 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // sharp but affordable: full Retina is ~4x the pixels for little visible gain
+  const small = Math.min(screen.width, screen.height) < 700;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -103,7 +107,11 @@ export const materials = () => {
     // soft light halo around each LED (camera-facing sprite)
     halo: new THREE.SpriteMaterial({ map: glowTexture(), color: 0xff3a4e, transparent: true, depthWrite: false, opacity: 0.9 }),
     // frosted glass and champagne metal for the warm studio scenes
-    glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.32, transmission: 1, thickness: 0.6, ior: 1.45, clearcoat: 1, clearcoatRoughness: 0.15 }),
+    // real transmission needs an extra render pass: desktop only; phones get a
+    // look-alike frosted glass (transparent + clearcoat) that costs nothing extra
+    glass: LITE
+      ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.25, transparent: true, opacity: 0.45, clearcoat: 1, clearcoatRoughness: 0.1, depthWrite: false })
+      : new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.32, transmission: 1, thickness: 0.6, ior: 1.45, clearcoat: 1, clearcoatRoughness: 0.15 }),
     champagne: new THREE.MeshStandardMaterial({ color: 0xdcc3a3, metalness: 1, roughness: 0.26 }),
     led: new THREE.MeshStandardMaterial({ color: 0xff3048, emissive: 0xff1f3d, emissiveIntensity: 3 }),
     plot: new THREE.MeshStandardMaterial({ color: 0xe8e8ea, metalness: 1, roughness: 0.25 }),
@@ -234,7 +242,7 @@ const sideMetal = new THREE.MeshStandardMaterial({ color: 0xd8dade, metalness: 1
 function slab(size, r, height, bevel, mat) {
   const geo = new THREE.ExtrudeGeometry(roundedSquare(size - 2 * bevel, Math.max(0.02, r - bevel)), {
     depth: Math.max(0.001, height - 2 * bevel), bevelEnabled: true,
-    bevelThickness: bevel, bevelSize: bevel, bevelSegments: 8, curveSegments: 32,
+    bevelThickness: bevel, bevelSize: bevel, bevelSegments: LITE ? 4 : 8, curveSegments: LITE ? 16 : 32,
   });
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, bevel, 0);

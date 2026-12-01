@@ -7,10 +7,6 @@ export const STRINGS = {
   fr: {
     'nav.order': 'Commander',
     'all.t': 'Pour toutes les femmes',
-    'ugc.sound': 'Activer le son',
-    'ugc.sound.on': 'Couper le son',
-    'ugc.tag': 'Publicité',
-    'ugc.note': 'Vidéos publicitaires en darija. Touchez le bouton pour écouter.',
     'all.p': 'D’Alger au Sahara, un moment de détente pour vos yeux, pour chacune d’entre vous.',
     'f1.t': 'Au cœur de la détente',
     'f1.p': 'Tout commence par un moment de calme, sous les yeux.',
@@ -108,10 +104,6 @@ export const STRINGS = {
   en: {
     'nav.order': 'Order now',
     'all.t': 'For every woman',
-    'ugc.sound': 'Sound on',
-    'ugc.sound.on': 'Sound off',
-    'ugc.tag': 'Ad',
-    'ugc.note': 'Ads in Algerian Darija. Tap the button to listen.',
     'all.p': 'From Algiers to the Sahara, a calm moment for your eyes, made for each of you.',
     'f1.t': 'Deep into calm',
     'f1.p': 'It all starts with a quiet moment, under your eyes.',
@@ -207,7 +199,6 @@ export const STRINGS = {
     'ft.note': 'A care and relaxation product, not a medical device.',
   },
   ar: {
-    'ugc.sound.on': 'قطعي الصوت',
     // keys that have no element in the HTML
     'of.err': 'يرجى التحقق من الخانات باللون الأحمر.',
     'of.err.net': 'تعذّر إرسال الطلب. حاولي مرة أخرى بعد لحظات.',

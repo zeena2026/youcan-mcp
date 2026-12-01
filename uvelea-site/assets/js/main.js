@@ -134,63 +134,27 @@ function initReveal() {
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 }
 
-/* ── UGC videos: play muted while visible, one with sound at a time ── */
-function initUgc() {
-  const vids = [...document.querySelectorAll('[data-ugc]')];
-  if (!vids.length) return;
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (e.isIntersecting) e.target.play().catch(() => {});
-      else e.target.pause();
-    }
-  }, { threshold: 0.4 });
-  vids.forEach((v) => io.observe(v));
-  const setBtn = (btn, on) => {
-    btn.setAttribute('aria-pressed', String(on));
-    btn.querySelector('[data-i18n]').textContent = t(on ? 'ugc.sound.on' : 'ugc.sound');
-  };
-  document.querySelectorAll('[data-ugc-sound]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const v = btn.parentElement.querySelector('video');
-      const turnOn = v.muted;
-      vids.forEach((o) => { o.muted = true; });
-      document.querySelectorAll('[data-ugc-sound]').forEach((b) => setBtn(b, false));
-      if (turnOn) { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); setBtn(btn, true); }
-    });
-  });
-}
-
 /* ── boot ── */
 initReveal();
-initUgc();
 for (const el of document.querySelectorAll('[data-i18n]')) SOURCE[el.dataset.i18n] ??= el.textContent;
 for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
 document.querySelector('[data-year]').textContent = new Date().getFullYear();
 initForm();
 
 let cinema = null;
-// Three.js scenes are loaded on demand (import() only when WebGL exists)
-const hasGL = (() => {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
-})();
-if (!hasGL) html.classList.add('no-webgl');
-
-let factories = {};
-if (hasGL) {
-  try {
-    const [{ createBarsScene }, { createCarouselScene }] = await Promise.all([
-      import('./scene-bars.js'),
-      import('./scene-carousel.js'),
-    ]);
-    factories = { bars: createBarsScene, carousel: createCarouselScene };
-  } catch (e) {
-    console.warn('[UVELEA] 3D scenes failed to load', e);
-    html.classList.add('no-webgl');
-  }
-}
-cinema = initCinema({ glFactories: factories });
-
+// language first, so the scroll engine measures the final layout
 let saved = null;
 try { saved = localStorage.getItem('uvelea-lang'); } catch {}
 const urlLang = new URLSearchParams(location.search).get('lang');
 setLang(urlLang || saved || 'ar');
+
+// Three.js (≈700 KB) is only downloaded when a WebGL chapter comes near
+const hasGL = (() => {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+})();
+if (!hasGL) html.classList.add('no-webgl');
+const glLoaders = hasGL ? {
+  bars: () => import('./scene-bars.js').then((m) => m.createBarsScene),
+  carousel: () => import('./scene-carousel.js').then((m) => m.createCarouselScene),
+} : {};
+cinema = initCinema({ glLoaders });

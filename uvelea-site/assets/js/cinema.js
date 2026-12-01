@@ -1,16 +1,23 @@
 // Scroll engine for the cinematic home page.
 // · One requestAnimationFrame loop, no animation library, no ScrollTrigger.
 // · Pinning is plain CSS `position: sticky` (.stage and .beat). This file only
-//   reads scroll position and writes video.currentTime + a few CSS variables.
-// · Three paused <video> elements are scrubbed: scrollY → progress → currentTime.
-// · WebGL chapters receive the same progress and render on demand.
+//   reads scrollY and writes video.currentTime + a few CSS variables.
+// · Paused <video> elements are scrubbed: scrollY → progress → currentTime.
+// · WebGL chapters receive the same progress and render while on screen.
+//
+// Performance rules followed here:
+// · No layout reads in the frame loop: every position is measured once (load,
+//   resize) and the sticky maths is done in JS, so a frame never forces layout.
+// · Styles and classes are only written when their value changes.
+// · Videos are fetched one at a time, just ahead of where the visitor is.
+// · Three.js is only downloaded when a WebGL chapter comes near.
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const MIN_DURATION = 5;
 const MAX_DURATION = 10;
 const CROSSFADE_VH = 0.4; // stage of chapter n+1 fades in over chapter n's last frame
 
-export function initCinema({ glFactories = {} } = {}) {
+export function initCinema({ glLoaders = {} } = {}) {
   const portrait = matchMedia('(max-aspect-ratio: 1/1)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const cinemaEl = document.querySelector('.cinema');
@@ -24,34 +31,61 @@ export function initCinema({ glFactories = {} } = {}) {
     video: el.querySelector('video'),
     canvas: el.querySelector('canvas.gl'),
     glKind: el.dataset.gl || null,
-    gl: null,
-    beats: [...el.querySelectorAll('.beat')],
-    top: 0, height: 0, progress: 0, visible: index === 0,
+    gl: null, glLoading: false,
+    beats: [...el.querySelectorAll('.beat')].map((node) => ({ node, o: 0, oStr: '', top: 0, h: 0, trackTop: 0, trackBottom: 0 })),
+    top: 0, height: 0, progress: 0, visible: index === 0, near: index === 0,
+    stageOStr: '',
     // video state
-    duration: 0, confirmed: false, current: 0, srcKind: null,
+    duration: 0, confirmed: false, current: 0, srcKind: null, queued: false,
   }));
 
-  /* ── measure (layout reads happen only here and on resize) ── */
+  /* ── measure: the only place that reads layout ── */
   let vh = innerHeight;
   let cinemaBottom = 0;
   let lightFrom = 0;
+  let orderTop = Infinity;
   function measure() {
     vh = innerHeight;
+    const sy = scrollY;
     for (const c of chapters) {
       const r = c.el.getBoundingClientRect();
-      c.top = r.top + scrollY;
+      c.top = r.top + sy;
       c.height = c.el.offsetHeight;
+      for (const b of c.beats) {
+        const track = b.node.parentElement.getBoundingClientRect();
+        b.trackTop = track.top + sy;
+        b.trackBottom = track.bottom + sy;
+        b.h = b.node.offsetHeight;
+        b.top = parseFloat(getComputedStyle(b.node).top) || vh * 0.3; // sticky line
+      }
     }
-    const cr = cinemaEl.getBoundingClientRect();
-    cinemaBottom = cr.bottom + scrollY;
+    cinemaBottom = cinemaEl.getBoundingClientRect().bottom + sy;
     // the header turns light as soon as the warm WebGL studio has faded in
-    const firstGl = chapters.find((c) => c.glKind || c.el.dataset.gl);
+    const firstGl = chapters.find((c) => c.el.dataset.gl);
     lightFrom = firstGl ? firstGl.top + vh * CROSSFADE_VH : cinemaBottom;
+    orderTop = orderEl ? orderEl.getBoundingClientRect().top + sy : Infinity;
     for (const c of chapters) c.gl?.resize();
-    for (const c of chapters) for (const b of c.beats) b._top = parseFloat(getComputedStyle(b).top) || vh * 0.3;
+    dirty = true;
   }
 
-  /* ── video loading: whole file as a Blob so every seek is local ── */
+  /* ── video loading: one file at a time, whole file as a Blob so seeks are local ── */
+  const queue = [];
+  let loadingNow = false;
+  function want(c) {
+    if (!c.video || c.queued) return;
+    c.queued = true;
+    queue.push(c);
+    queue.sort((a, b) => a.index - b.index);
+    pump();
+  }
+  async function pump() {
+    if (loadingNow || !queue.length) return;
+    loadingNow = true;
+    const c = queue.shift();
+    await loadVideo(c);
+    loadingNow = false;
+    pump();
+  }
   async function loadVideo(c) {
     const kind = portrait.matches ? 'mobile' : 'desktop';
     if (c.srcKind === kind) return;
@@ -60,7 +94,7 @@ export function initCinema({ glFactories = {} } = {}) {
     c.video.poster = url.replace(/\.mp4$/, '.jpg');
     c.confirmed = false;
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { priority: c.index === 0 ? 'high' : 'low' });
       if (!res.ok) throw new Error(res.status);
       const blob = await res.blob();
       if (c.srcKind !== kind) return; // orientation changed meanwhile
@@ -75,51 +109,87 @@ export function initCinema({ glFactories = {} } = {}) {
   for (const c of chapters) {
     if (!c.video) continue;
     c.video.pause();
-    c.video.addEventListener('loadedmetadata', () => { c.duration = c.video.duration; });
+    // first poster right away so the hero is never blank
+    c.video.poster = c.video.dataset[portrait.matches ? 'mobile' : 'desktop'].replace(/\.mp4$/, '.jpg');
+    c.video.addEventListener('loadedmetadata', () => { c.duration = c.video.duration; dirty = true; });
     // iOS Safari only paints a seeked frame after the element has "played" once
     c.video.addEventListener('loadeddata', () => {
       const p = c.video.play();
       if (p) p.then(() => c.video.pause()).catch(() => {});
     }, { once: true });
   }
-
-  // chapter 1 first, then the others in order
-  (async () => {
-    for (const c of chapters) if (c.video) await loadVideo(c);
-  })();
+  want(chapters[0]);
   portrait.addEventListener('change', () => {
-    for (const c of chapters) if (c.video) loadVideo(c);
+    for (const c of chapters) if (c.video && c.srcKind) { c.queued = false; want(c); }
     measure();
   });
 
-  /* ── WebGL chapters: created lazily, rendered only while on screen ── */
-  const io = new IntersectionObserver((entries) => {
+  /* ── visibility: what to render, what to fetch next ── */
+  function ensureGl(c) {
+    if (!c.glKind || c.gl || c.glLoading || !glLoaders[c.glKind]) return;
+    c.glLoading = true;
+    glLoaders[c.glKind]()
+      .then((factory) => {
+        c.gl = factory(c.canvas, { dir: document.documentElement.dir });
+        c.gl.resize();
+        dirty = true;
+      })
+      .catch((err) => {
+        console.warn('[UVELEA] WebGL unavailable, showing still image', err);
+        document.documentElement.classList.add('no-webgl');
+        c.glKind = null;
+      });
+  }
+  // on screen (render) …
+  const ioVisible = new IntersectionObserver((entries) => {
     for (const e of entries) {
       const c = chapters.find((x) => x.el === e.target);
       c.visible = e.isIntersecting;
-      if (c.visible && c.glKind && !c.gl && glFactories[c.glKind]) {
-        try {
-          c.gl = glFactories[c.glKind](c.canvas, { dir: document.documentElement.dir });
-          c.gl.resize();
-        } catch (err) {
-          console.warn('[UVELEA] WebGL unavailable, showing still image', err);
-          document.documentElement.classList.add('no-webgl');
-          c.glKind = null;
-        }
-      }
+      dirty = true;
     }
-  }, { rootMargin: '50% 0px' });
-  chapters.forEach((c) => io.observe(c.el));
+  });
+  // … and coming up within ~1.5 screens (prefetch video / Three.js)
+  const ioNear = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const c = chapters.find((x) => x.el === e.target);
+      if (c.video) want(c);
+      if (c.glKind) ensureGl(c);
+      // keep one chapter of video ahead
+      const next = chapters[c.index + 1];
+      if (next?.video) want(next);
+    }
+  }, { rootMargin: '150% 0px' });
+  chapters.forEach((c) => { ioVisible.observe(c.el); ioNear.observe(c.el); });
 
   /* ── the single rAF loop ── */
   const durations = {};
   window.UVELEA_CINEMA = { durations, chapters };
+  let lastY = -1;
+  let lastT = 0;
+  let dirty = true;
+  let topLight = null;
+  let floatOn = null;
+
+  function setVar(el, name, str, holder, key) {
+    if (holder[key] === str) return;
+    holder[key] = str;
+    el.style.setProperty(name, str);
+  }
 
   function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - (lastT || now)) / 1000);
+    lastT = now;
     const y = scrollY;
+    const moved = y !== lastY;
+    lastY = y;
 
     for (const c of chapters) {
       if (!c.visible) continue;
+      const animating = c.gl || (c.video && Math.abs(c.current - c.progress * (c.duration - 0.05)) > 0.002);
+      if (!moved && !dirty && !animating) continue;
+
       // a chapter followed by another one finishes its video just before the
       // next stage starts fading in over it
       const hasNext = c.index < chapters.length - 1;
@@ -127,39 +197,36 @@ export function initCinema({ glFactories = {} } = {}) {
       c.progress = clamp((y - c.top) / span);
 
       // crossfade: every chapter after the first fades in over the previous last frame
-      if (c.index > 0) {
-        const into = (y - c.top) / (vh * CROSSFADE_VH);
-        c.stage.style.setProperty('--stage-o', clamp(into).toFixed(3));
-      }
+      if (c.index > 0) setVar(c.stage, '--stage-o', clamp((y - c.top) / (vh * CROSSFADE_VH)).toFixed(3), c, 'stageOStr');
 
-      // sticky text beats: opacity from their own on-screen position
+      // sticky caption maths done in JS (no getBoundingClientRect per frame)
       for (const b of c.beats) {
-        const r = b.getBoundingClientRect();
-        const track = b.parentElement.getBoundingClientRect();
-        // fade in over the last 30vh before the beat reaches its sticky line, so it
-        // only appears once the previous caption has fully faded out
-        const fadeIn = clamp((b._top + vh * 0.3 - r.top) / (vh * 0.3));
-        const fadeOut = clamp((track.bottom - r.bottom) / (vh * 0.3));
-        const o = Math.min(fadeIn, fadeOut);
-        b.style.setProperty('--o', o.toFixed(3));
-        b._o = o;
+        const trackTopVp = b.trackTop - y;
+        const trackBottomVp = b.trackBottom - y;
+        const top = Math.min(Math.max(trackTopVp, b.top), trackBottomVp - b.h);
+        // fade in over the last 30vh before the caption reaches its sticky line,
+        // fade out over the last 30vh before its track ends
+        const fadeIn = clamp((b.top + vh * 0.3 - top) / (vh * 0.3));
+        const fadeOut = clamp((trackBottomVp - (top + b.h)) / (vh * 0.3));
+        b.o = Math.min(fadeIn, fadeOut);
+        setVar(b.node, '--o', b.o.toFixed(3), b, 'oStr');
       }
 
-      if (c.video) scrub(c);
-      if (c.gl) c.gl.render(c.progress, now / 1000, reduced.matches, c.beats.map((b) => b._o || 0));
+      if (c.video) scrub(c, dt);
+      if (c.gl) c.gl.render(c.progress, now / 1000, reduced.matches, c.beats.map((b) => b.o));
     }
+    dirty = false;
 
-    // header + floating bar state
-    topbar.classList.toggle('is-light', y + 64 > lightFrom);
+    // header + floating bar: class changes only when the state flips
+    const light = y + 64 > lightFrom;
+    if (light !== topLight) { topLight = light; topbar.classList.toggle('is-light', light); }
     if (floatbar) {
-      const orderTop = orderEl.getBoundingClientRect().top;
-      floatbar.classList.toggle('is-on', y > cinemaBottom - vh * 0.5 && orderTop > vh * 0.6);
+      const on = y > cinemaBottom - vh * 0.5 && orderTop - y > vh * 0.6;
+      if (on !== floatOn) { floatOn = on; floatbar.classList.toggle('is-on', on); }
     }
-
-    requestAnimationFrame(frame);
   }
 
-  function scrub(c) {
+  function scrub(c, dt) {
     const v = c.video;
     if (v.readyState < 1 || !c.duration) return;
 
@@ -173,8 +240,8 @@ export function initCinema({ glFactories = {} } = {}) {
     }
 
     const target = c.progress * (c.duration - 0.05);
-    // light smoothing so wheel steps don't look stepped; snaps when close
-    c.current += (target - c.current) * 0.22;
+    // frame-rate independent smoothing so wheel steps glide; snaps when close
+    c.current += (target - c.current) * (1 - Math.exp(-dt * 14));
     if (Math.abs(target - c.current) < 0.002) c.current = target;
 
     // never queue seeks: wait for the previous one to land
@@ -185,14 +252,16 @@ export function initCinema({ glFactories = {} } = {}) {
   }
 
   measure();
-  addEventListener('resize', measure);
-  // fonts / images can shift layout after load
-  addEventListener('load', measure);
-  document.fonts?.ready.then(measure);
-  new ResizeObserver(measure).observe(document.body);
+  let resizeRaf = 0;
+  const remeasure = () => { cancelAnimationFrame(resizeRaf); resizeRaf = requestAnimationFrame(measure); };
+  addEventListener('resize', remeasure);
+  addEventListener('load', remeasure); // fonts / images can shift layout after load
+  document.fonts?.ready.then(remeasure);
+  new ResizeObserver(remeasure).observe(document.body);
   requestAnimationFrame(frame);
 
   return {
-    setDir(dir) { for (const c of chapters) c.gl?.setDir?.(dir); },
+    setDir(dir) { for (const c of chapters) c.gl?.setDir?.(dir); dirty = true; },
+    remeasure,
   };
 }

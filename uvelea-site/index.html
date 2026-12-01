@@ -16,8 +16,14 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
+  <!-- first frame of the film, before any script runs -->
+  <link rel="preload" as="image" href="assets/video/film1-desktop.jpg" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/video/film1-mobile.jpg" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+  <link rel="modulepreload" href="assets/js/main.js">
+  <link rel="modulepreload" href="assets/js/cinema.js">
+  <link rel="modulepreload" href="assets/js/i18n.js">
 
   <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
 
@@ -57,7 +63,7 @@
       <!-- Film 1 — deep inside the skin, cells at rest → skin surface, red light -->
       <section class="chapter" data-scrub style="--len: 460vh" aria-label="UVELEA Eye">
         <div class="stage">
-          <video muted playsinline preload="auto" disablepictureinpicture
+          <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film1-desktop.mp4" data-mobile="assets/video/film1-mobile.mp4"
                  poster="assets/video/film1-desktop.jpg"></video>
           <div class="shade"></div>
@@ -79,7 +85,7 @@
       <!-- Film 2 — the glowing patch on the skin → the whole relaxed face -->
       <section class="chapter" data-scrub style="--len: 420vh" aria-label="Lumière rouge + vibration">
         <div class="stage">
-          <video muted playsinline preload="auto" disablepictureinpicture
+          <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film2-desktop.mp4" data-mobile="assets/video/film2-mobile.mp4"
                  poster="assets/video/film2-desktop.jpg"></video>
           <div class="shade"></div>
@@ -96,7 +102,7 @@
       <!-- Film 3 — light switches off, she opens her eyes -->
       <section class="chapter" data-scrub style="--len: 440vh" aria-label="Un regard plus frais">
         <div class="stage">
-          <video muted playsinline preload="auto" disablepictureinpicture
+          <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film3-desktop.mp4" data-mobile="assets/video/film3-mobile.mp4"
                  poster="assets/video/film3-desktop.jpg"></video>
           <div class="shade"></div>
@@ -116,7 +122,7 @@
       <!-- Film 4 — pull back into her evening bedroom -->
       <section class="chapter" data-scrub style="--len: 420vh" aria-label="Rituel du soir">
         <div class="stage">
-          <video muted playsinline preload="auto" disablepictureinpicture
+          <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film4-desktop.mp4" data-mobile="assets/video/film4-mobile.mp4"
                  poster="assets/video/film4-desktop.jpg"></video>
           <div class="shade"></div>
@@ -132,7 +138,7 @@
       <!-- Film 5 — the UVELEA case on the bedside table -->
       <section class="chapter" data-scrub style="--len: 440vh" aria-label="UVELEA">
         <div class="stage">
-          <video muted playsinline preload="auto" disablepictureinpicture
+          <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film5-desktop.mp4" data-mobile="assets/video/film5-mobile.mp4"
                  poster="assets/video/film5-desktop.jpg"></video>
           <div class="shade"></div>
@@ -150,7 +156,7 @@
       <section class="chapter chapter--gl" id="levels" data-gl="bars" style="--len: 460vh" aria-label="3 niveaux">
         <div class="stage stage--warm">
           <canvas class="gl" aria-hidden="true"></canvas>
-          <img class="gl-fallback" src="assets/img/uvelea-eye-05-detail.webp" alt="" loading="lazy">
+          <img class="gl-fallback" src="assets/img/uvelea-eye-05-detail.webp" alt="" loading="lazy" decoding="async">
         </div>
         <div class="beats">
           <div class="beat-track"><div class="beat">
@@ -173,7 +179,7 @@
       <section class="chapter chapter--gl" id="coffret" data-gl="carousel" style="--len: 640vh" aria-label="Le coffret">
         <div class="stage stage--warm">
           <canvas class="gl" aria-hidden="true"></canvas>
-          <img class="gl-fallback" src="assets/img/uvelea-eye-01-packshot.webp" alt="" loading="lazy">
+          <img class="gl-fallback" src="assets/img/uvelea-eye-01-packshot.webp" alt="" loading="lazy" decoding="async">
         </div>
         <div class="beats">
           <div class="beat-track"><div class="beat beat--low">
@@ -204,7 +210,7 @@
     <section class="intro" id="produit">
       <div class="wrap intro__grid">
         <figure class="frame frame--tall" data-reveal>
-          <img src="assets/img/uvelea-eye-k6-coffret.webp" width="1000" height="1250" alt="UVELEA Eye" loading="lazy">
+          <img src="assets/img/uvelea-eye-k6-coffret.webp" width="1000" height="1250" alt="UVELEA Eye" loading="lazy" decoding="async">
         </figure>
         <div class="intro__copy" data-reveal>
           <p class="eyebrow">UVELEA Eye</p>
@@ -227,7 +233,7 @@
     </section>
 
     <section class="problem">
-      <img class="problem__bg" src="assets/img/uvelea-eye-k5-chambre.webp" width="1920" height="1086" alt="" loading="lazy">
+      <img class="problem__bg" src="assets/img/uvelea-eye-k5-chambre.webp" width="1920" height="1086" alt="" loading="lazy" decoding="async">
       <div class="wrap narrow problem__copy" data-reveal>
         <span class="quote-mark" aria-hidden="true">“</span>
         <h2 class="h2 h2--xl" data-i18n="pb.t">عيونك عيانين من التيليفون؟</h2>
@@ -243,9 +249,9 @@
           <p class="lead" data-i18n="all.p">من العاصمة إلى الصحراء، لحظة راحة لعينيك، لكل واحدة منكن.</p>
         </header>
         <div class="women__grid">
-          <figure class="frame" data-reveal><img src="assets/img/uvelea-eye-hijab-open.webp" width="1000" height="1250" alt="" loading="lazy"></figure>
-          <figure class="frame frame--lift" data-reveal><img src="assets/img/uvelea-eye-k4-regard.webp" width="1000" height="1250" alt="" loading="lazy"></figure>
-          <figure class="frame" data-reveal><img src="assets/img/uvelea-eye-sahara-open.webp" width="1000" height="1250" alt="" loading="lazy"></figure>
+          <figure class="frame" data-reveal><img src="assets/img/uvelea-eye-hijab-open.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async"></figure>
+          <figure class="frame frame--lift" data-reveal><img src="assets/img/uvelea-eye-k4-regard.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async"></figure>
+          <figure class="frame" data-reveal><img src="assets/img/uvelea-eye-sahara-open.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async"></figure>
         </div>
       </div>
     </section>
@@ -269,7 +275,7 @@
 
     <section class="split specs-sec">
       <div class="wrap split__grid">
-        <figure class="frame" data-reveal><img src="assets/img/uvelea-eye-k2-lumiere.webp" width="1000" height="1250" alt="" loading="lazy"></figure>
+        <figure class="frame" data-reveal><img src="assets/img/uvelea-eye-k2-lumiere.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async"></figure>
         <div data-reveal>
           <p class="eyebrow">UVELEA Eye</p>
           <h2 class="h2 h2--xl" data-i18n="sf.t">بلا أسلاك، في كل مكان</h2>
@@ -288,7 +294,7 @@
 
     <section class="howto" id="utilisation">
       <div class="wrap howto__grid">
-        <figure class="frame frame--sticky" data-reveal><img src="assets/img/uvelea-eye-hijab-lit.webp" width="1000" height="1250" alt="" loading="lazy"></figure>
+        <figure class="frame frame--sticky" data-reveal><img src="assets/img/uvelea-eye-hijab-lit.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async"></figure>
         <div>
           <header data-reveal>
             <p class="eyebrow">UVELEA Eye</p>
@@ -330,7 +336,7 @@
         <header class="sec-head" data-reveal>
           <p class="eyebrow">UVELEA Eye</p>
           <h2 class="h2 h2--xl" data-i18n="fq.t">أسئلة شائعة</h2>
-          <figure class="frame frame--small"><img src="assets/img/uvelea-eye-sahara-lit.webp" width="1000" height="1250" alt="" loading="lazy"></figure>
+          <figure class="frame frame--small"><img src="assets/img/uvelea-eye-sahara-lit.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async"></figure>
         </header>
         <div class="faq__list" data-reveal>
           <details><summary data-i18n="fq.1.q">كيف أدفع؟</summary><p data-i18n="fq.1.a">الدفع عند الاستلام في كل أنحاء الجزائر.</p></details>
@@ -346,7 +352,7 @@
     <!-- ═════════ COD ORDER FORM ═════════ -->
     <section class="order" id="commander">
       <div class="wrap order__grid">
-        <figure class="frame frame--sticky" data-reveal><img src="assets/img/uvelea-eye-01-packshot.webp" width="1024" height="1024" alt="UVELEA Eye" loading="lazy"></figure>
+        <figure class="frame frame--sticky" data-reveal><img src="assets/img/uvelea-eye-01-packshot.webp" width="1024" height="1024" alt="UVELEA Eye" loading="lazy" decoding="async"></figure>
         <form class="order-form" novalidate data-order-form data-reveal>
           <p class="eyebrow">UVELEA Eye</p>
           <h2 class="h2 h2--xl" data-i18n="of.t">اطلبي UVELEA Eye</h2>
