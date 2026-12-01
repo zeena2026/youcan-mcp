@@ -91,19 +91,23 @@ export function createCarouselScene(canvas, { dir = 'rtl' } = {}) {
   }
 
   let turnNow = 0;
+  let lastT = null;
   function render(p, t, reduced, captions = []) {
     const idle = reduced ? 0 : t;
     const n = items.length;
     // Station k faces the camera while caption k is on screen: the target is the
     // opacity-weighted caption index, so the ring always matches the text,
     // whatever the chapter length or screen size. Between captions it holds.
+    // time-based easing so slow devices catch up as fast as fast ones
+    const dt = Math.min(0.25, Math.max(0, t - (lastT ?? t)));
+    lastT = t;
+    const k = 1 - Math.exp(-dt * 7);
     const total = captions.reduce((a, o) => a + o, 0);
-    if (total > 0.15) {
-      const target = captions.reduce((a, o, k) => a + o * k, 0) / total;
-      turnNow += (target - turnNow) * 0.12;
-    } else if (p < 0.05) {
-      turnNow += (0 - turnNow) * 0.12;
-    }
+    // fallback when no caption is on screen (e.g. after a jump): estimate from progress
+    const target = total > 0.15
+      ? captions.reduce((a, o, i) => a + o * i, 0) / total
+      : Math.round(clamp((p - 0.29) / 0.207, 0, n - 1));
+    turnNow += (target - turnNow) * k;
     const turn = clamp(turnNow, 0, n - 1);
     ring.rotation.y = -turn * (Math.PI * 2 / n);
 

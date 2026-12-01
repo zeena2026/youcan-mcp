@@ -48,6 +48,7 @@ export function initCinema({ glFactories = {} } = {}) {
     const firstGl = chapters.find((c) => c.glKind || c.el.dataset.gl);
     lightFrom = firstGl ? firstGl.top + vh * CROSSFADE_VH : cinemaBottom;
     for (const c of chapters) c.gl?.resize();
+    for (const c of chapters) for (const b of c.beats) b._top = parseFloat(getComputedStyle(b).top) || vh * 0.3;
   }
 
   /* ── video loading: whole file as a Blob so every seek is local ── */
@@ -135,7 +136,9 @@ export function initCinema({ glFactories = {} } = {}) {
       for (const b of c.beats) {
         const r = b.getBoundingClientRect();
         const track = b.parentElement.getBoundingClientRect();
-        const fadeIn = clamp((vh * 0.92 - r.top) / (vh * 0.4));
+        // fade in over the last 30vh before the beat reaches its sticky line, so it
+        // only appears once the previous caption has fully faded out
+        const fadeIn = clamp((b._top + vh * 0.3 - r.top) / (vh * 0.3));
         const fadeOut = clamp((track.bottom - r.bottom) / (vh * 0.3));
         const o = Math.min(fadeIn, fadeOut);
         b.style.setProperty('--o', o.toFixed(3));

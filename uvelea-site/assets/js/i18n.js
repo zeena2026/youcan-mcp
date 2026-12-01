@@ -6,6 +6,8 @@
 export const STRINGS = {
   fr: {
     'nav.order': 'Commander',
+    'all.t': 'Pour toutes les femmes',
+    'all.p': 'D’Alger au Sahara, un moment de détente pour vos yeux, pour chacune d’entre vous.',
     'f1.t': 'Au cœur de la détente',
     'f1.p': 'Tout commence par un moment de calme, sous les yeux.',
     'f2.t': 'Lumière rouge et vibration douce',
@@ -101,6 +103,8 @@ export const STRINGS = {
   },
   en: {
     'nav.order': 'Order now',
+    'all.t': 'For every woman',
+    'all.p': 'From Algiers to the Sahara, a calm moment for your eyes, made for each of you.',
     'f1.t': 'Deep into calm',
     'f1.p': 'It all starts with a quiet moment, under your eyes.',
     'f2.t': 'Red light & gentle vibration',

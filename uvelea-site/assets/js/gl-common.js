@@ -198,52 +198,113 @@ async function lidDecalTexture() {
   return t;
 }
 
-export function createCase(m, { open = 0 } = {}) {
-  const W = 1.6, baseH = 0.34, lidH = 0.2, r = 0.2;
-  const g = new THREE.Group();
-  const base = new THREE.Mesh(new RoundedBoxGeometry(W, baseH, W, 6, r * 0.8), m.brushed);
-  base.position.y = baseH / 2;
-  g.add(base);
+// rounded square outline (big plan radius, like the real 75 × 75 mm case)
+function roundedSquare(size, r) {
+  const h = size / 2;
+  const sh = new THREE.Shape();
+  sh.moveTo(-h + r, -h);
+  sh.lineTo(h - r, -h); sh.absarc(h - r, -h + r, r, -Math.PI / 2, 0);
+  sh.lineTo(h, h - r); sh.absarc(h - r, h - r, r, 0, Math.PI / 2);
+  sh.lineTo(-h + r, h); sh.absarc(-h + r, h - r, r, Math.PI / 2, Math.PI);
+  sh.lineTo(-h, -h + r); sh.absarc(-h + r, -h + r, r, Math.PI, Math.PI * 1.5);
+  return sh;
+}
+// a soft-edged slab: rounded square in plan, bevelled edges, bottom at y = 0
+function slab(size, r, height, bevel, mat) {
+  const geo = new THREE.ExtrudeGeometry(roundedSquare(size - 2 * bevel, Math.max(0.02, r - bevel)), {
+    depth: Math.max(0.001, height - 2 * bevel), bevelEnabled: true,
+    bevelThickness: bevel, bevelSize: bevel, bevelSegments: 8, curveSegments: 32,
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, bevel, 0);
+  return new THREE.Mesh(geo, mat);
+}
 
-  // black interior + two patches when the lid is open
+/* Charging case modelled on the supplier photos: rounded-square brushed-silver
+   shell, thick lid with a raised soft plateau carrying the engraving and the
+   black "Eye massager" label, thin seam, front latch notch, Type-C port on the
+   side. Open: black tray with two curved slots, gold contacts, one patch lying
+   in its slot and one standing against the lid. */
+export function createCase(m, { open = 0 } = {}) {
+  const W = 1.6, R = 0.4;
+  const baseH = 0.2, gap = 0.014, lidH = 0.22, plateauH = 0.06;
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2c2e33, metalness: 0.8, roughness: 0.45 });
+  const g = new THREE.Group();
+
+  // base shell
+  g.add(slab(W, R, baseH, 0.06, m.brushed));
+  // seam between base and lid
+  const seam = slab(W - 0.05, R - 0.025, gap + 0.02, 0.004, dark);
+  seam.position.y = baseH - 0.01;
+  g.add(seam);
+  // front latch notch
+  const latch = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.05, 0.03, 3, 0.012), dark);
+  latch.position.set(0, baseH - 0.012, W / 2 - 0.004);
+  g.add(latch);
+  // Type-C port on the right side
+  const port = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.045, 0.13, 3, 0.012), new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.6 }));
+  port.position.set(W / 2 - 0.006, baseH * 0.48, 0);
+  g.add(port);
+
   if (open > 0) {
-    const inner = new THREE.Mesh(new RoundedBoxGeometry(W - 0.16, 0.04, W - 0.16, 4, 0.14), m.blackInside);
-    inner.position.y = baseH + 0.001;
-    g.add(inner);
-    // patches lie face-up in their slots, mirrored head-to-tail
-    for (const side of [-1, 1]) {
-      const slot = new THREE.Group();
-      const p = createPatch(m, { scale: 0.26 });
-      p.rotation.x = -Math.PI / 2;
-      if (side < 0) p.scale.x *= -1;
-      slot.add(p);
-      slot.rotation.y = side * 0.55;
-      slot.position.set(side * 0.36, baseH + 0.03, 0.12);
-      g.add(slot);
+    // black tray, flush with the top of the base
+    const tray = slab(W - 0.14, R - 0.07, 0.03, 0.01, m.blackInside);
+    tray.position.y = baseH - 0.02;
+    g.add(tray);
+    // two curved slots (slightly darker, matte)
+    const slotMat = new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 0.9 });
+    const slotGeo = new THREE.ShapeGeometry(wingShape(0.3), 32);
+    const slotL = new THREE.Mesh(slotGeo, slotMat);
+    slotL.rotation.set(-Math.PI / 2, 0, 0.35);
+    slotL.position.set(-0.36, baseH + 0.012, -0.02);
+    const slotR = new THREE.Mesh(slotGeo, slotMat);
+    slotR.rotation.set(-Math.PI / 2, 0, -2.2);
+    slotR.position.set(0.32, baseH + 0.012, 0.18);
+    g.add(slotL, slotR);
+    // gold charging contacts
+    for (const dx of [-0.05, 0.05]) {
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 16), m.gold);
+      pin.position.set(-0.62 + dx, baseH + 0.016, 0.5);
+      g.add(pin);
     }
+    // patch lying in the right slot, face up
+    const lying = createPatch(m, { scale: 0.27 });
+    const lyingSlot = new THREE.Group();
+    lying.rotation.x = -Math.PI / 2;
+    lyingSlot.add(lying);
+    lyingSlot.rotation.y = 2.2;
+    lyingSlot.position.set(0.32, baseH + 0.04, 0.18);
+    g.add(lyingSlot);
+    // patch standing in the left slot, leaning back against the open lid
+    const standing = createPatch(m, { scale: 0.3 });
+    standing.rotation.set(-0.22, 0.25, 0.2);
+    standing.position.set(-0.36, baseH + 0.36, -0.12);
+    g.add(standing);
   }
 
-  // lid hinged on the back edge
+  // lid, hinged on the back edge
   const hinge = new THREE.Group();
-  hinge.position.set(0, baseH + 0.012, -W / 2);
+  hinge.position.set(0, baseH + gap, -W / 2);
   const lid = new THREE.Group();
-  const lidMesh = new THREE.Mesh(new RoundedBoxGeometry(W, lidH, W, 6, r * 0.8), m.brushed);
-  lidMesh.position.set(0, lidH / 2, W / 2);
-  lid.add(lidMesh);
+  const lidBody = slab(W, R, lidH, 0.075, m.brushed);
+  lidBody.position.z = W / 2;
+  const plateau = slab(W - 0.2, R - 0.1, plateauH + 0.04, 0.045, m.brushed);
+  plateau.position.set(0, lidH - 0.04, W / 2);
+  lid.add(lidBody, plateau);
   const decal = new THREE.Mesh(
-    new THREE.PlaneGeometry(W * 0.86, W * 0.86),
+    new THREE.PlaneGeometry(1.18, 1.18),
     new THREE.MeshStandardMaterial({ transparent: true, metalness: 0.55, roughness: 0.32 }),
   );
   decal.rotation.x = -Math.PI / 2;
-  decal.position.set(0, lidH + 0.002, W / 2);
+  decal.position.set(0, lidH + plateauH + 0.003, W / 2 + 0.02);
   lidDecalTexture().then((t) => { decal.material.map = t; decal.material.needsUpdate = true; });
   lid.add(decal);
   hinge.add(lid);
-  hinge.rotation.x = -open * 1.75;
+  hinge.rotation.x = -open * 1.78;
   g.add(hinge);
 
   // centre the group on its own bounding box
-  g.position.y = -(baseH + lidH) / 2;
+  g.position.y = -(baseH + gap + lidH + plateauH) / 2;
   const holder = new THREE.Group();
   holder.add(g);
   return holder;
