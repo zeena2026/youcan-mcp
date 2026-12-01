@@ -44,6 +44,7 @@ export function initCinema({ glLoaders = {} } = {}) {
   let cinemaBottom = 0;
   let lightFrom = 0;
   let orderTop = Infinity;
+  let orderBottom = Infinity;
   function measure() {
     vh = innerHeight;
     const sy = scrollY;
@@ -63,7 +64,9 @@ export function initCinema({ glLoaders = {} } = {}) {
     // the header turns light as soon as the warm WebGL studio has faded in
     const firstGl = chapters.find((c) => c.el.dataset.gl);
     lightFrom = firstGl ? firstGl.top + vh * CROSSFADE_VH : cinemaBottom;
-    orderTop = orderEl ? orderEl.getBoundingClientRect().top + sy : Infinity;
+    const orr = orderEl?.getBoundingClientRect();
+    orderTop = orr ? orr.top + sy : Infinity;
+    orderBottom = orr ? orr.bottom + sy : Infinity;
     for (const c of chapters) c.gl?.resize();
     dirty = true;
   }
@@ -221,7 +224,9 @@ export function initCinema({ glLoaders = {} } = {}) {
     const light = y + 64 > lightFrom;
     if (light !== topLight) { topLight = light; topbar.classList.toggle('is-light', light); }
     if (floatbar) {
-      const on = y > cinemaBottom - vh * 0.5 && orderTop - y > vh * 0.6;
+      // visible from the end of the first scene, hidden while the form is on screen
+      const formOnScreen = orderTop - y < vh * 0.75 && orderBottom - y > vh * 0.25;
+      const on = y > vh * 0.9 && !formOnScreen;
       if (on !== floatOn) { floatOn = on; floatbar.classList.toggle('is-on', on); }
     }
   }

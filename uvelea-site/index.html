@@ -61,7 +61,7 @@
     <div class="cinema">
 
       <!-- Film 1 — deep inside the skin, cells at rest → skin surface, red light -->
-      <section class="chapter" data-scrub style="--len: 460vh" aria-label="UVELEA Eye">
+      <section class="chapter" data-scrub style="--len: 380vh" aria-label="UVELEA Eye">
         <div class="stage">
           <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film1-desktop.mp4" data-mobile="assets/video/film1-mobile.mp4"
@@ -73,6 +73,7 @@
             <p class="eyebrow">UVELEA</p>
             <h1 class="display">UVELEA Eye</h1>
             <p class="lede" data-i18n="c1.hook">راحة لعيونك، إشراقة لنظرتك</p>
+            <a class="btn btn--glow btn--sm hero-order" href="#commander" data-i18n="nav.order">اطلبي الآن</a>
             <p class="scroll-cue" data-i18n="c1.cue">مرّري للأسفل</p>
           </div></div>
           <div class="beat-track"><div class="beat">
@@ -83,7 +84,7 @@
       </section>
 
       <!-- Film 2 — the glowing patch on the skin → the whole relaxed face -->
-      <section class="chapter" data-scrub style="--len: 420vh" aria-label="Lumière rouge + vibration">
+      <section class="chapter" data-scrub style="--len: 320vh" aria-label="Lumière rouge + vibration">
         <div class="stage">
           <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film2-desktop.mp4" data-mobile="assets/video/film2-mobile.mp4"
@@ -100,7 +101,7 @@
       </section>
 
       <!-- Film 3 — light switches off, she opens her eyes -->
-      <section class="chapter" data-scrub style="--len: 440vh" aria-label="Un regard plus frais">
+      <section class="chapter" data-scrub style="--len: 380vh" aria-label="Un regard plus frais">
         <div class="stage">
           <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film3-desktop.mp4" data-mobile="assets/video/film3-mobile.mp4"
@@ -120,7 +121,7 @@
       </section>
 
       <!-- Film 4 — pull back into her evening bedroom -->
-      <section class="chapter" data-scrub style="--len: 420vh" aria-label="Rituel du soir">
+      <section class="chapter" data-scrub style="--len: 320vh" aria-label="Rituel du soir">
         <div class="stage">
           <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film4-desktop.mp4" data-mobile="assets/video/film4-mobile.mp4"
@@ -136,7 +137,7 @@
       </section>
 
       <!-- Film 5 — the UVELEA case on the bedside table -->
-      <section class="chapter" data-scrub style="--len: 440vh" aria-label="UVELEA">
+      <section class="chapter" data-scrub style="--len: 320vh" aria-label="UVELEA">
         <div class="stage">
           <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
                  data-desktop="assets/video/film5-desktop.mp4" data-mobile="assets/video/film5-mobile.mp4"
@@ -153,7 +154,7 @@
       </section>
 
       <!-- WebGL scene A — floating-bar reveal (patch + 3 level bars) -->
-      <section class="chapter chapter--gl" id="levels" data-gl="bars" style="--len: 460vh" aria-label="3 niveaux">
+      <section class="chapter chapter--gl" id="levels" data-gl="bars" style="--len: 380vh" aria-label="3 niveaux">
         <div class="stage stage--warm">
           <canvas class="gl" aria-hidden="true"></canvas>
           <img class="gl-fallback" src="assets/img/uvelea-eye-05-detail.webp" alt="" loading="lazy" decoding="async">
@@ -176,7 +177,7 @@
       </section>
 
       <!-- WebGL scene B — packaging carousel -->
-      <section class="chapter chapter--gl" id="coffret" data-gl="carousel" style="--len: 640vh" aria-label="Le coffret">
+      <section class="chapter chapter--gl" id="coffret" data-gl="carousel" style="--len: 540vh" aria-label="Le coffret">
         <div class="stage stage--warm">
           <canvas class="gl" aria-hidden="true"></canvas>
           <img class="gl-fallback" src="assets/img/uvelea-eye-01-packshot.webp" alt="" loading="lazy" decoding="async">
@@ -229,6 +230,47 @@
           <a class="btn btn--glow" href="#commander" data-i18n="cta.order">اطلبي الآن — الدفع عند الاستلام</a>
           <p class="reassure" data-i18n="cta.cod">الدفع عند الاستلام في كل ولايات الجزائر</p>
         </div>
+      </div>
+    </section>
+
+    <!-- ═════════ COD ORDER FORM ═════════ -->
+    <section class="order" id="commander">
+      <div class="wrap order__grid">
+        <figure class="frame frame--sticky" data-reveal><img src="assets/img/uvelea-eye-01-packshot.webp" width="1024" height="1024" alt="UVELEA Eye" loading="lazy" decoding="async"></figure>
+        <form class="order-form" novalidate data-order-form data-reveal>
+          <p class="eyebrow">UVELEA Eye</p>
+          <h2 class="h2 h2--xl" data-i18n="of.t">اطلبي UVELEA Eye</h2>
+          <p class="muted" data-i18n="of.sub">املئي الاستمارة، وسنتصل بك لتأكيد الطلب. الدفع عند الاستلام.</p>
+          <div class="price" data-price hidden><span class="price__now" data-price-now></span><s class="price__was" data-price-was></s></div>
+
+          <label><span data-i18n="of.name">الاسم الكامل</span>
+            <input name="name" autocomplete="name" required minlength="3"></label>
+          <label><span data-i18n="of.phone">رقم الهاتف</span>
+            <input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required pattern="^(\+213|0)[567]\d{8}$" placeholder="0X XX XX XX XX"></label>
+          <div class="row2">
+            <label><span data-i18n="of.wilaya">الولاية</span>
+              <select name="wilaya" required data-wilayas><option value="" data-i18n="of.choose">اختاري</option></select></label>
+            <label><span data-i18n="of.commune">البلدية</span>
+              <select name="commune" required disabled data-communes><option value="" data-i18n="of.communeFirst">اختاري الولاية أولاً</option></select></label>
+          </div>
+          <label><span data-i18n="of.address">العنوان</span>
+            <input name="address" autocomplete="street-address" required minlength="4"></label>
+          <div class="qty">
+            <span data-i18n="of.qty">الكمية</span>
+            <div class="stepper">
+              <button type="button" data-step="-1" aria-label="−">−</button>
+              <input name="quantity" type="number" min="1" max="10" value="1" inputmode="numeric" aria-label="Quantité">
+              <button type="button" data-step="1" aria-label="+">+</button>
+            </div>
+          </div>
+          <p class="form-error" role="alert" data-form-error hidden></p>
+          <button class="btn btn--glow btn--block" type="submit" data-i18n="of.submit">تأكيد الطلب</button>
+          <p class="reassure" data-i18n="cta.cod">الدفع عند الاستلام في كل ولايات الجزائر</p>
+          <div class="form-done" data-form-done hidden>
+            <h3 class="h3" data-i18n="of.done.t">شكراً! تم استلام طلبك.</h3>
+            <p data-i18n="of.done.p">سنتصل بك قريباً لتأكيد الطلب.</p>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -424,44 +466,12 @@
       </div>
     </section>
 
-    <!-- ═════════ COD ORDER FORM ═════════ -->
-    <section class="order" id="commander">
-      <div class="wrap order__grid">
-        <figure class="frame frame--sticky" data-reveal><img src="assets/img/uvelea-eye-01-packshot.webp" width="1024" height="1024" alt="UVELEA Eye" loading="lazy" decoding="async"></figure>
-        <form class="order-form" novalidate data-order-form data-reveal>
-          <p class="eyebrow">UVELEA Eye</p>
-          <h2 class="h2 h2--xl" data-i18n="of.t">اطلبي UVELEA Eye</h2>
-          <p class="muted" data-i18n="of.sub">املئي الاستمارة، وسنتصل بك لتأكيد الطلب. الدفع عند الاستلام.</p>
-          <div class="price" data-price hidden><span class="price__now" data-price-now></span><s class="price__was" data-price-was></s></div>
-
-          <label><span data-i18n="of.name">الاسم الكامل</span>
-            <input name="name" autocomplete="name" required minlength="3"></label>
-          <label><span data-i18n="of.phone">رقم الهاتف</span>
-            <input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required pattern="^(\+213|0)[567]\d{8}$" placeholder="0X XX XX XX XX"></label>
-          <div class="row2">
-            <label><span data-i18n="of.wilaya">الولاية</span>
-              <select name="wilaya" required data-wilayas><option value="" data-i18n="of.choose">اختاري</option></select></label>
-            <label><span data-i18n="of.commune">البلدية</span>
-              <select name="commune" required disabled data-communes><option value="" data-i18n="of.communeFirst">اختاري الولاية أولاً</option></select></label>
-          </div>
-          <label><span data-i18n="of.address">العنوان</span>
-            <input name="address" autocomplete="street-address" required minlength="4"></label>
-          <div class="qty">
-            <span data-i18n="of.qty">الكمية</span>
-            <div class="stepper">
-              <button type="button" data-step="-1" aria-label="−">−</button>
-              <input name="quantity" type="number" min="1" max="10" value="1" inputmode="numeric" aria-label="Quantité">
-              <button type="button" data-step="1" aria-label="+">+</button>
-            </div>
-          </div>
-          <p class="form-error" role="alert" data-form-error hidden></p>
-          <button class="btn btn--glow btn--block" type="submit" data-i18n="of.submit">تأكيد الطلب</button>
-          <p class="reassure" data-i18n="cta.cod">الدفع عند الاستلام في كل ولايات الجزائر</p>
-          <div class="form-done" data-form-done hidden>
-            <h3 class="h3" data-i18n="of.done.t">شكراً! تم استلام طلبك.</h3>
-            <p data-i18n="of.done.p">سنتصل بك قريباً لتأكيد الطلب.</p>
-          </div>
-        </form>
+    <!-- final reminder: the form itself sits right after the product intro -->
+    <section class="final-cta">
+      <div class="wrap narrow center" data-reveal>
+        <h2 class="h2 h2--xl">UVELEA Eye</h2>
+        <p class="lead" data-i18n="cta.cod">الدفع عند الاستلام في كل ولايات الجزائر</p>
+        <a class="btn btn--glow" href="#commander" data-i18n="cta.order">اطلبي الآن — الدفع عند الاستلام</a>
       </div>
     </section>
   </main>
