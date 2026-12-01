@@ -134,8 +134,35 @@ function initReveal() {
   document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 }
 
+/* ── UGC videos: play muted while visible, one with sound at a time ── */
+function initUgc() {
+  const vids = [...document.querySelectorAll('[data-ugc]')];
+  if (!vids.length) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) e.target.play().catch(() => {});
+      else e.target.pause();
+    }
+  }, { threshold: 0.4 });
+  vids.forEach((v) => io.observe(v));
+  const setBtn = (btn, on) => {
+    btn.setAttribute('aria-pressed', String(on));
+    btn.querySelector('[data-i18n]').textContent = t(on ? 'ugc.sound.on' : 'ugc.sound');
+  };
+  document.querySelectorAll('[data-ugc-sound]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.parentElement.querySelector('video');
+      const turnOn = v.muted;
+      vids.forEach((o) => { o.muted = true; });
+      document.querySelectorAll('[data-ugc-sound]').forEach((b) => setBtn(b, false));
+      if (turnOn) { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); setBtn(btn, true); }
+    });
+  });
+}
+
 /* ── boot ── */
 initReveal();
+initUgc();
 for (const el of document.querySelectorAll('[data-i18n]')) SOURCE[el.dataset.i18n] ??= el.textContent;
 for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
 document.querySelector('[data-year]').textContent = new Date().getFullYear();

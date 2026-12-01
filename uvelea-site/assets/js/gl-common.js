@@ -170,28 +170,32 @@ async function lidDecalTexture() {
   c.width = c.height = 1024;
   const g = c.getContext('2d');
   try { await document.fonts.load('500 120px "Cormorant Garamond"'); await document.fonts.load('400 60px "Jost"'); } catch {}
-  // engraved UVELEA, manually letter-spaced
+  // engraved UVELEA across the upper part of the lid, manually letter-spaced
   const word = 'UVELEA';
-  g.font = '500 128px "Cormorant Garamond", serif';
+  g.font = '500 112px "Cormorant Garamond", serif';
   g.textBaseline = 'middle';
-  const spacing = 52;
+  const spacing = 48;
   const widths = [...word].map((ch) => g.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + spacing * (word.length - 1);
-  let x = 512 - total / 2;
+  let x = 560 - total / 2;
   [...word].forEach((ch, i) => {
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(ch, x + 2, 392 + 2); // light catch
-    g.fillStyle = 'rgba(52,55,62,.92)'; g.fillText(ch, x, 392);
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(ch, x + 2, 300 + 2); // light catch on the engraving
+    g.fillStyle = 'rgba(70,72,78,.9)'; g.fillText(ch, x, 300);
     x += widths[i] + spacing;
   });
-  // black "Eye massager" label (kept from the original lid)
-  const w = 420, h = 92, lx = 512 - w / 2, ly = 520;
+  // black "Eye massager" label, set diagonally in the lower-left area of the lid
+  g.save();
+  g.translate(400, 650);
+  g.rotate(-Math.PI / 3.1);
+  const w = 440, h = 88;
   g.fillStyle = '#0b0b0d';
-  g.beginPath(); g.roundRect(lx, ly, w, h, 18); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 3; g.stroke();
-  g.fillStyle = '#f5f5f5';
+  g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 16); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#f2f2f2';
   g.font = '400 50px "Jost", sans-serif';
   g.textAlign = 'center';
-  g.fillText('Eye massager', 512, ly + h / 2 + 2);
+  g.fillText('Eye massager', 0, 3);
+  g.restore();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -210,6 +214,8 @@ function roundedSquare(size, r) {
   return sh;
 }
 // a soft-edged slab: rounded square in plan, bevelled edges, bottom at y = 0
+// satin metal for the rounded sides; the brushed texture stays on the flat top
+const sideMetal = new THREE.MeshStandardMaterial({ color: 0xd4d7dc, metalness: 1, roughness: 0.3, side: THREE.DoubleSide });
 function slab(size, r, height, bevel, mat) {
   const geo = new THREE.ExtrudeGeometry(roundedSquare(size - 2 * bevel, Math.max(0.02, r - bevel)), {
     depth: Math.max(0.001, height - 2 * bevel), bevelEnabled: true,
@@ -217,7 +223,52 @@ function slab(size, r, height, bevel, mat) {
   });
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, bevel, 0);
-  return new THREE.Mesh(geo, mat);
+  // ExtrudeGeometry groups: 0 = flat caps, 1 = side walls + bevels
+  return new THREE.Mesh(geo, mat.map ? [mat, sideMetal] : mat);
+}
+
+/* One smooth "pillow" shell: rounded-square plan, straight sides, a soft round
+   of radius `top` on the upper edge and `bottom` on the lower edge. Built from
+   rings of the outline inset along that profile, so there is no seam or step. */
+function pillow(size, r, h, top, bottom, capMat, sideMat) {
+  const prof = [];
+  const steps = 10;
+  for (let i = 0; i <= steps; i++) { // bottom round: inset bottom → 0
+    const a = (i / steps) * Math.PI / 2;
+    prof.push([bottom - bottom * Math.sin(a), bottom - bottom * Math.cos(a)]);
+  }
+  for (let i = 0; i <= steps; i++) { // top round: inset 0 → top
+    const a = Math.PI / 2 - (i / steps) * Math.PI / 2;
+    prof.push([top - top * Math.sin(a), h - top + top * Math.cos(a)]);
+  }
+  const ring = (d) => {
+    const pts = roundedSquare(size - 2 * d, Math.max(0.01, r - d)).getPoints(16);
+    if (pts[0].distanceTo(pts[pts.length - 1]) < 1e-6) pts.pop();
+    return pts;
+  };
+  const M = ring(0).length;
+  const pos = [];
+  prof.forEach(([d, y]) => ring(d).forEach((p) => pos.push(p.x, y, -p.y)));
+  const idx = [];
+  for (let k = 0; k < prof.length - 1; k++) {
+    for (let i = 0; i < M; i++) {
+      const a = k * M + i, b = k * M + (i + 1) % M, c = (k + 1) * M + i, d = (k + 1) * M + (i + 1) % M;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const side = new THREE.BufferGeometry();
+  side.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  side.setIndex(idx);
+  side.computeVertexNormals();
+  const g = new THREE.Group();
+  const sideMesh = new THREE.Mesh(side, sideMat);
+  g.add(sideMesh);
+  const topCap = new THREE.Mesh(new THREE.ShapeGeometry(roundedSquare(size - 2 * top, Math.max(0.01, r - top)), 16), capMat);
+  topCap.rotation.x = -Math.PI / 2; topCap.position.y = h;
+  const botCap = new THREE.Mesh(new THREE.ShapeGeometry(roundedSquare(size - 2 * bottom, Math.max(0.01, r - bottom)), 16), sideMat);
+  botCap.rotation.x = Math.PI / 2;
+  g.add(topCap, botCap);
+  return g;
 }
 
 /* Charging case modelled on the supplier photos: rounded-square brushed-silver
@@ -226,13 +277,13 @@ function slab(size, r, height, bevel, mat) {
    side. Open: black tray with two curved slots, gold contacts, one patch lying
    in its slot and one standing against the lid. */
 export function createCase(m, { open = 0 } = {}) {
-  const W = 1.6, R = 0.4;
-  const baseH = 0.2, gap = 0.014, lidH = 0.22, plateauH = 0.06;
+  const W = 1.6, R = 0.42;
+  const baseH = 0.17, gap = 0.012, lidH = 0.3, plateauH = 0;
   const dark = new THREE.MeshStandardMaterial({ color: 0x2c2e33, metalness: 0.8, roughness: 0.45 });
   const g = new THREE.Group();
 
-  // base shell
-  g.add(slab(W, R, baseH, 0.06, m.brushed));
+  // base shell: soft round underneath, straight to the seam
+  g.add(pillow(W, R, baseH, 0.01, 0.06, sideMetal, sideMetal));
   // seam between base and lid
   const seam = slab(W - 0.05, R - 0.025, gap + 0.02, 0.004, dark);
   seam.position.y = baseH - 0.01;
@@ -286,17 +337,16 @@ export function createCase(m, { open = 0 } = {}) {
   const hinge = new THREE.Group();
   hinge.position.set(0, baseH + gap, -W / 2);
   const lid = new THREE.Group();
-  const lidBody = slab(W, R, lidH, 0.075, m.brushed);
-  lidBody.position.z = W / 2;
-  const plateau = slab(W - 0.2, R - 0.1, plateauH + 0.04, 0.045, m.brushed);
-  plateau.position.set(0, lidH - 0.04, W / 2);
-  lid.add(lidBody, plateau);
+  // one smooth pillow-shaped lid: straight sides, big soft round on top
+  const shell = pillow(W, R, lidH, 0.13, 0.01, m.brushed, sideMetal);
+  shell.position.z = W / 2;
+  lid.add(shell);
   const decal = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.18, 1.18),
+    new THREE.PlaneGeometry(1.28, 1.28),
     new THREE.MeshStandardMaterial({ transparent: true, metalness: 0.55, roughness: 0.32 }),
   );
   decal.rotation.x = -Math.PI / 2;
-  decal.position.set(0, lidH + plateauH + 0.003, W / 2 + 0.02);
+  decal.position.set(0, lidH + 0.003, W / 2);
   lidDecalTexture().then((t) => { decal.material.map = t; decal.material.needsUpdate = true; });
   lid.add(decal);
   hinge.add(lid);
