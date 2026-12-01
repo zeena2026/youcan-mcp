@@ -7,7 +7,7 @@
 export const ARTICLES = [
   {
     slug: 'yeux-fatigues-ecrans',
-    image: 'uvelea-eye-k4-regard.webp',
+    image: 'journal-ecrans.webp',
     date: '2026-12-01',
     minutes: 4,
     ar: {
@@ -46,7 +46,7 @@ export const ARTICLES = [
   },
   {
     slug: 'rituel-du-soir',
-    image: 'uvelea-eye-k5-chambre.webp',
+    image: 'journal-rituel.webp',
     date: '2026-12-01',
     minutes: 4,
     ar: {
@@ -85,7 +85,7 @@ export const ARTICLES = [
   },
   {
     slug: 'contour-des-yeux-gestes',
-    image: 'uvelea-eye-k2-lumiere.webp',
+    image: 'journal-contour.webp',
     date: '2026-12-01',
     minutes: 3,
     ar: {
@@ -121,7 +121,7 @@ export const ARTICLES = [
   },
   {
     slug: 'pause-bureau-voyage',
-    image: 'uvelea-eye-sahara-open.webp',
+    image: 'journal-voyage.webp',
     date: '2026-12-01',
     minutes: 3,
     ar: {
@@ -157,7 +157,7 @@ export const ARTICLES = [
   },
   {
     slug: 'mamans-temps-pour-soi',
-    image: 'uvelea-eye-hijab-open.webp',
+    image: 'journal-mamans.webp',
     date: '2026-12-01',
     minutes: 3,
     ar: {

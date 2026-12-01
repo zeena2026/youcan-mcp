@@ -83,7 +83,7 @@ const footer = `
 const card = (a, base, big = false) => `
       <li class="jr-card${big ? ' jr-card--big' : ''}" data-reveal>
         <a href="${base}${a.slug}.html">
-          <figure class="frame jr-card__img"><img src="${base === '' ? '../' : ''}assets/img/${a.image}" alt="" loading="lazy" decoding="async" width="1000" height="1250"></figure>
+          <figure class="frame jr-card__img"><img src="${base === '' ? '../' : ''}assets/img/${a.image}" alt="" loading="lazy" decoding="async" width="1600" height="1067"></figure>
           <div class="jr-card__body">
             <p class="eyebrow">${inline((l) => `${a.minutes} ${UI[l].min}`)}</p>
             <h3 class="jr-card__title">${inline((l) => esc(a[l].title))}</h3>
@@ -178,7 +178,7 @@ for (const a of ARTICLES) {
       <div class="wrap jr-article__head">
         <a class="jr-back" href="index.html" data-keep-lang>${inline((l) => `${l === 'ar' ? '→' : '←'} ${UI[l].back}`)}</a>
       </div>
-      <figure class="frame jr-hero"><img src="../assets/img/${a.image}" alt="" width="1000" height="1250" fetchpriority="high"></figure>
+      <figure class="frame jr-hero"><img src="../assets/img/${a.image}" alt="" width="1600" height="1067" fetchpriority="high"></figure>
       <div class="wrap narrow jr-body">${per(body)}
       </div>
       <div class="wrap narrow">
