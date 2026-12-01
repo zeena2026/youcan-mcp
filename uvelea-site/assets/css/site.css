@@ -466,3 +466,4 @@ html[lang="ar"] .jr-h { font-family: var(--arabic); font-weight: 700; font-size:
 .jr-cta p { color: var(--ink-muted); }
 .journal--more { padding-top: 0 !important; }
 .foot__link { color: #E7D3BD; text-decoration: none; font-size: 15px; border-bottom: 1px solid rgb(231 211 189 / .35); padding-bottom: 2px; }
+.order-form select:disabled { opacity: .55; cursor: not-allowed; }

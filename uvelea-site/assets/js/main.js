@@ -34,6 +34,7 @@ function setLang(lang) {
   }
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   fillWilayas(lang);
+  fillCommunes(lang);
   renderPrice(lang);
   try { localStorage.setItem('uvelea-lang', lang); } catch {}
   cinema?.setDir(html.dir);
@@ -65,11 +66,43 @@ function fillWilayas(lang) {
   }
 }
 
+/* ── communes: 1,541 communes of the 58 wilayas, loaded on first need ── */
+let communesData = null;
+function loadCommunes() {
+  communesData ??= fetch('assets/data/communes.json').then((r) => r.json()).catch(() => ({}));
+  return communesData;
+}
+async function fillCommunes(lang = html.lang) {
+  const wil = document.querySelector('[data-wilayas]');
+  const sel = document.querySelector('[data-communes]');
+  if (!wil || !sel) return;
+  const code = wil.value.slice(0, 2);
+  const current = sel.value;
+  if (!code) {
+    sel.length = 1;
+    sel.options[0].textContent = t('of.communeFirst', lang);
+    sel.disabled = true;
+    return;
+  }
+  const data = await loadCommunes();
+  const list = data[code] || [];
+  sel.length = 1;
+  sel.options[0].textContent = t('of.chooseCommune', lang);
+  const label = ([fr, ar]) => (lang === 'ar' ? ar : fr);
+  const sorted = [...list].sort((x, y) => label(x).localeCompare(label(y), lang === 'ar' ? 'ar' : 'fr'));
+  for (const c of sorted) sel.add(new Option(label(c), c[0]));
+  sel.disabled = false;
+  if (list.some(([fr]) => fr === current)) sel.value = current;
+}
+
 /* ── order form ── */
 function initForm() {
   const form = document.querySelector('[data-order-form]');
   if (!form) return;
   const qty = form.elements.quantity;
+  // the commune list follows the wilaya; fetch the data as soon as the form is touched
+  form.elements.wilaya.addEventListener('change', () => { form.elements.commune.value = ''; fillCommunes(); });
+  form.addEventListener('focusin', loadCommunes, { once: true });
   form.addEventListener('click', (e) => {
     const step = e.target.closest('[data-step]');
     if (!step) return;

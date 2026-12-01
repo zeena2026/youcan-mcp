@@ -93,7 +93,7 @@ export const STRINGS = {
     'fq.6.q': 'C’est fort ?', 'fq.6.a': 'La vibration se règle sur 3 niveaux ; on commence au niveau 1.',
     'of.t': 'Commander UVELEA Eye',
     'of.sub': 'Remplissez le formulaire, nous vous appelons pour confirmer. Paiement à la livraison.',
-    'of.name': 'Nom complet', 'of.phone': 'Téléphone', 'of.wilaya': 'Wilaya', 'of.choose': 'Choisir',
+    'of.name': 'Nom complet', 'of.phone': 'Téléphone', 'of.wilaya': 'Wilaya', 'of.choose': 'Choisir', 'of.communeFirst': 'Choisissez d’abord la wilaya', 'of.chooseCommune': 'Choisir la commune',
     'of.commune': 'Commune', 'of.address': 'Adresse', 'of.qty': 'Quantité',
     'of.submit': 'Confirmer la commande',
     'of.err': 'Merci de vérifier les champs en rouge.',
@@ -191,7 +191,7 @@ export const STRINGS = {
     'fq.6.q': 'Is it strong?', 'fq.6.a': 'Vibration has 3 levels; start at level 1.',
     'of.t': 'Order UVELEA Eye',
     'of.sub': 'Fill in the form and we will call you to confirm. Cash on delivery.',
-    'of.name': 'Full name', 'of.phone': 'Phone', 'of.wilaya': 'Wilaya', 'of.choose': 'Choose',
+    'of.name': 'Full name', 'of.phone': 'Phone', 'of.wilaya': 'Wilaya', 'of.choose': 'Choose', 'of.communeFirst': 'Choose the wilaya first', 'of.chooseCommune': 'Choose the commune',
     'of.commune': 'Commune', 'of.address': 'Address', 'of.qty': 'Quantity',
     'of.submit': 'Confirm order',
     'of.err': 'Please check the fields in red.',
@@ -201,6 +201,7 @@ export const STRINGS = {
     'ft.note': 'A care and relaxation product, not a medical device.',
   },
   ar: {
+    'of.chooseCommune': 'اختاري البلدية',
     'rv.cta': 'ابعثيلنا رأيك على واتساب',
     // keys that have no element in the HTML
     'of.err': 'يرجى التحقق من الخانات باللون الأحمر.',
