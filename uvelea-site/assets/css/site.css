@@ -486,3 +486,18 @@ html[lang="ar"] .beat .hero-order { font-family: var(--arabic); }
 /* product sits on the right of these shots: captions stay on the left in every language */
 @media (min-aspect-ratio: 1/1) { html[dir="rtl"] .chapter--light .beat { margin-left: var(--gutter); margin-right: auto; } }
 @media (max-aspect-ratio: 1/1) { .shade--light { background: linear-gradient(to top, rgb(247 241 234 / .95) 0%, rgb(247 241 234 / .6) 30%, transparent 48%) !important; } }
+
+/* how to use: 6 illustrated steps (swipe on phones) */
+.steps-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(18px, 2.4vw, 32px); grid-template-columns: repeat(3, 1fr); }
+.step { position: relative; display: grid; gap: 14px; align-content: start; }
+.step__img { margin: 0; border-radius: var(--r-card); overflow: hidden; aspect-ratio: 4 / 3; background: var(--sand); box-shadow: var(--shadow); }
+.step__img img { width: 100%; height: 100%; object-fit: cover; }
+.step__num { position: absolute; top: 12px; inset-inline-start: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 252 248 / .92); color: var(--glow); font: 500 18px/1 var(--serif); backdrop-filter: blur(6px); box-shadow: 0 6px 16px -8px rgb(0 0 0 / .4); }
+.step__txt { margin: 0; font-size: 16.5px; line-height: 1.6; }
+.howto__care { max-width: 860px; margin: clamp(40px, 6vw, 72px) auto 0; }
+.howto__care .care { margin-top: 0; }
+@media (max-width: 899px) {
+  .steps-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 18px; scrollbar-width: none; }
+  .steps-grid::-webkit-scrollbar { display: none; }
+  .step { flex: 0 0 78%; scroll-snap-align: center; }
+}
