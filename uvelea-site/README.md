@@ -7,12 +7,11 @@ index.html                 home: cinematic scroll + product page + COD order for
 assets/css/site.css        design tokens from the fiche produit (§9), light/dark
 assets/js/main.js          CONFIG (price, order endpoint), language switch, form
 assets/js/cinema.js        the scroll engine: one requestAnimationFrame loop
-assets/js/scene-bars.js    Three.js scene A: floating-bar reveal (patch + 3 levels)
-assets/js/scene-carousel.js Three.js scene B: packaging carousel
-assets/js/gl-common.js     the patch, case and Type-C cable built in Three.js
+assets/js/reviews.js       real customer reviews (assets/data/reviews.json) with illustrated avatars
+blog/ + scripts/build-blog.mjs  Journal UVELEA (5 articles, ar/fr/en)
+assets/data/communes.json  1,541 communes of the 58 wilayas (order form)
 assets/js/i18n.js          FR / EN strings + 58 wilayas (Arabic is in index.html)
 assets/video/              5 scroll-scrub film clips film1..5 (desktop 16:9 + mobile 9:16)
-assets/vendor/             three.js r170 (MIT), served locally
 scripts/build-videos.sh    (old) builds Ken Burns clips from stills, no longer used on the home page
 ```
 

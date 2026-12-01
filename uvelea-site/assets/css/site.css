@@ -476,3 +476,13 @@ html[lang="ar"] .jr-h { font-family: var(--arabic); font-weight: 700; font-size:
 .beat .hero-order { pointer-events: auto; margin-top: 22px; --glow: #E5485F; --on-glow: #131316; }
 html[lang="ar"] .beat .hero-order { font-family: var(--arabic); }
 @media (max-width: 899px) { .order .frame { display: none; } }
+
+/* product video chapters (cream studio) */
+.chapter--light .beat { color: #2A2421; text-shadow: none; }
+.chapter--light .beat p { color: #6E5F57; }
+.chapter--light .eyebrow { color: #9A7658; opacity: 1; }
+.chapter--light .levels li { color: #2A2421; }
+.shade--light { background: linear-gradient(to right, rgb(247 241 234 / .92), rgb(247 241 234 / .55) 32%, transparent 55%) !important; }
+/* product sits on the right of these shots: captions stay on the left in every language */
+@media (min-aspect-ratio: 1/1) { html[dir="rtl"] .chapter--light .beat { margin-left: var(--gutter); margin-right: auto; } }
+@media (max-aspect-ratio: 1/1) { .shade--light { background: linear-gradient(to top, rgb(247 241 234 / .95) 0%, rgb(247 241 234 / .6) 30%, transparent 48%) !important; } }

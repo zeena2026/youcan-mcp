@@ -62,7 +62,7 @@ export function initCinema({ glLoaders = {} } = {}) {
     }
     cinemaBottom = cinemaEl.getBoundingClientRect().bottom + sy;
     // the header turns light as soon as the warm WebGL studio has faded in
-    const firstGl = chapters.find((c) => c.el.dataset.gl);
+    const firstGl = chapters.find((c) => c.el.dataset.gl || c.el.classList.contains('chapter--light'));
     lightFrom = firstGl ? firstGl.top + vh * CROSSFADE_VH : cinemaBottom;
     const orr = orderEl?.getBoundingClientRect();
     orderTop = orr ? orr.top + sy : Infinity;
@@ -209,7 +209,10 @@ export function initCinema({ glLoaders = {} } = {}) {
         const top = Math.min(Math.max(trackTopVp, b.top), trackBottomVp - b.h);
         // fade in over the last 30vh before the caption reaches its sticky line,
         // fade out over the last 30vh before its track ends
-        const fadeIn = clamp((b.top + vh * 0.3 - top) / (vh * 0.3));
+        // fade-in starts exactly when the previous caption has finished leaving
+        // (its track ends where this one begins), so two captions never overlap
+        const d = Math.max(Math.min(b.h, vh * 0.3), vh * 0.15);
+        const fadeIn = clamp((b.top + d - vh * 0.05 - top) / (d - vh * 0.05));
         const fadeOut = clamp((trackBottomVp - (top + b.h)) / (vh * 0.3));
         b.o = Math.min(fadeIn, fadeOut);
         setVar(b.node, '--o', b.o.toFixed(3), b, 'oStr');

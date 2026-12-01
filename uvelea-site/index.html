@@ -25,7 +25,6 @@
   <link rel="modulepreload" href="assets/js/cinema.js">
   <link rel="modulepreload" href="assets/js/i18n.js">
 
-  <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
 
   <script type="application/ld+json">
   {
@@ -153,11 +152,13 @@
         </div>
       </section>
 
-      <!-- WebGL scene A — floating-bar reveal (patch + 3 level bars) -->
-      <section class="chapter chapter--gl" id="levels" data-gl="bars" style="--len: 380vh" aria-label="3 niveaux">
+      <!-- Product video A — the case opens, the patch lights up level by level -->
+      <section class="chapter chapter--light" id="levels" data-scrub style="--len: 380vh" aria-label="3 niveaux">
         <div class="stage stage--warm">
-          <canvas class="gl" aria-hidden="true"></canvas>
-          <img class="gl-fallback" src="assets/img/uvelea-eye-05-detail.webp" alt="" loading="lazy" decoding="async">
+          <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
+                 data-desktop="assets/video/product1-desktop.mp4" data-mobile="assets/video/product1-mobile.mp4"
+                 poster="assets/video/product1-desktop.jpg"></video>
+          <div class="shade shade--light"></div>
         </div>
         <div class="beats">
           <div class="beat-track"><div class="beat">
@@ -176,11 +177,13 @@
         </div>
       </section>
 
-      <!-- WebGL scene B — packaging carousel -->
-      <section class="chapter chapter--gl" id="coffret" data-gl="carousel" style="--len: 540vh" aria-label="Le coffret">
+      <!-- Product video B — what's in the box -->
+      <section class="chapter chapter--light" id="coffret" data-scrub style="--len: 540vh" aria-label="Le coffret">
         <div class="stage stage--warm">
-          <canvas class="gl" aria-hidden="true"></canvas>
-          <img class="gl-fallback" src="assets/img/uvelea-eye-01-packshot.webp" alt="" loading="lazy" decoding="async">
+          <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback
+                 data-desktop="assets/video/product2-desktop.mp4" data-mobile="assets/video/product2-mobile.mp4"
+                 poster="assets/video/product2-desktop.jpg"></video>
+          <div class="shade shade--light"></div>
         </div>
         <div class="beats">
           <div class="beat-track"><div class="beat beat--low">
@@ -205,6 +208,7 @@
           </div></div>
         </div>
       </section>
+
     </div>
 
     <!-- ═════════ PRODUCT CONTENT — warm luxe, continues the film's evening light ═════════ -->

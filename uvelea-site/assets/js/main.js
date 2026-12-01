@@ -186,13 +186,4 @@ try { saved = localStorage.getItem('uvelea-lang'); } catch {}
 const urlLang = new URLSearchParams(location.search).get('lang');
 setLang(urlLang || saved || 'ar');
 
-// Three.js (≈700 KB) is only downloaded when a WebGL chapter comes near
-const hasGL = (() => {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
-})();
-if (!hasGL) html.classList.add('no-webgl');
-const glLoaders = hasGL ? {
-  bars: () => import('./scene-bars.js').then((m) => m.createBarsScene),
-  carousel: () => import('./scene-carousel.js').then((m) => m.createCarouselScene),
-} : {};
-cinema = initCinema({ glLoaders });
+cinema = initCinema();
