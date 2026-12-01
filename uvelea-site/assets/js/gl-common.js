@@ -159,6 +159,18 @@ export function createPatch(m, { scale = 1 } = {}) {
     p.position.set(x, y, faceZ + 0.015);
     g.add(p);
   }
+  // back of the patch: black panel with two white dots (seen when it lies in the case)
+  const back = new THREE.Mesh(new THREE.ShapeGeometry(wingShape(0.84), 48), new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.5 }));
+  back.rotation.y = Math.PI;
+  back.position.set(-0.01, 0, -0.072);
+  g.add(back);
+  const dotMat = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.35 });
+  for (const [x, y] of [[0.15, 0.55], [0.05, -0.55]]) {
+    const d = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24), dotMat);
+    d.rotation.y = Math.PI;
+    d.position.set(x, y, -0.075);
+    g.add(d);
+  }
   g.scale.setScalar(scale);
   g.userData = { leds, face };
   return g;
@@ -172,21 +184,22 @@ async function lidDecalTexture() {
   try { await document.fonts.load('500 120px "Cormorant Garamond"'); await document.fonts.load('400 60px "Jost"'); } catch {}
   // engraved UVELEA across the upper part of the lid, manually letter-spaced
   const word = 'UVELEA';
-  g.font = '500 124px "Cormorant Garamond", serif';
+  g.font = '500 104px "Cormorant Garamond", serif';
   g.textBaseline = 'middle';
-  const spacing = 56;
+  const spacing = 42;
   const widths = [...word].map((ch) => g.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + spacing * (word.length - 1);
-  let x = 540 - total / 2;
+  let x = 630 - total / 2;
   [...word].forEach((ch, i) => {
-    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(ch, x + 2, 270 + 2); // light catch on the engraving
-    g.fillStyle = 'rgba(70,72,78,.9)'; g.fillText(ch, x, 270);
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(ch, x + 2, 250 + 2); // light catch on the engraving
+    g.fillStyle = 'rgba(70,72,78,.9)'; g.fillText(ch, x, 250);
     x += widths[i] + spacing;
   });
   // black "Eye massager" label
   g.save();
-  // perpendicular to UVELEA, under it, slightly left of centre, reading bottom → top
-  g.translate(440, 650);
+  // as on the supplier photo: parallel to the left edge of the lid and close to
+  // it, centred along that edge, text reading from the front toward the back
+  g.translate(250, 560);
   g.rotate(-Math.PI / 2);
   const w = 470, h = 96;
   g.fillStyle = '#0b0b0d';
@@ -279,7 +292,7 @@ function pillow(size, r, h, top, bottom, capMat, sideMat) {
    in its slot and one standing against the lid. */
 export function createCase(m, { open = 0 } = {}) {
   const W = 1.6, R = 0.42;
-  const baseH = 0.12, gap = 0.01, lidH = 0.36, plateauH = 0;
+  const baseH = 0.16, gap = 0.01, lidH = 0.32, plateauH = 0;
   const dark = new THREE.MeshStandardMaterial({ color: 0x2c2e33, metalness: 0.8, roughness: 0.45 });
   const g = new THREE.Group();
 
@@ -322,7 +335,7 @@ export function createCase(m, { open = 0 } = {}) {
     // patch lying in the right slot, face up
     const lying = createPatch(m, { scale: 0.27 });
     const lyingSlot = new THREE.Group();
-    lying.rotation.x = -Math.PI / 2;
+    lying.rotation.x = Math.PI / 2; // face down: back (black, two white dots) visible
     lyingSlot.add(lying);
     lyingSlot.rotation.y = 2.2;
     lyingSlot.position.set(0.32, baseH + 0.04, 0.18);
