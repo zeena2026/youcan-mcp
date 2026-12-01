@@ -51,6 +51,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
@@ -319,6 +320,23 @@ html[lang="ar"] .specs dd { font-family: var(--arabic); font-size: 17px; }
 
 /* reviews */
 .reviews { background: linear-gradient(to bottom, var(--blush), var(--surface)); }
+
+/* reviews: WhatsApp-style cards with illustrated avatars */
+.rv-grid { list-style: none; margin: 0; padding: 0; columns: 3 300px; column-gap: 20px; }
+.rv { break-inside: avoid; margin: 0 0 20px; padding: 18px; border-radius: 22px; background: var(--surface-raised); border: 1px solid var(--line); box-shadow: 0 20px 40px -32px rgb(74 46 30 / .35); }
+.rv__head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.rv__avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden; }
+.rv__avatar svg { width: 100%; height: 100%; display: block; }
+.rv__who { display: grid; line-height: 1.25; margin-inline-end: auto; }
+.rv__who b { font-weight: 500; font-size: 15px; }
+.rv__who small { color: var(--ink-muted); font-size: 12.5px; }
+.rv__wa { width: 22px; height: 22px; border-radius: 50%; background: #25D366; -webkit-mask: var(--wa) center / contain no-repeat; mask: var(--wa) center / contain no-repeat;
+  --wa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z'/%3E%3C/svg%3E"); }
+.rv__bubble { position: relative; margin: 0; padding: 12px 14px; border-radius: 4px 16px 16px 16px; background: #E7F7DC; color: #1F2A1E; font-size: 15px; line-height: 1.65; }
+.rv__bubble[dir="rtl"] { border-radius: 16px 4px 16px 16px; font-family: var(--arabic); }
+.rv__date { display: block; margin-top: 8px; font-size: 12px; color: var(--ink-muted); text-align: end; }
+.btn--ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); margin-top: 24px; }
+.btn--ghost:hover { border-color: var(--champagne); }
 
 /* faq */
 .faq { background: var(--surface); }

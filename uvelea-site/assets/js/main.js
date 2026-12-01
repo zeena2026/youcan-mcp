@@ -1,5 +1,6 @@
 import { STRINGS, TITLES, WILAYAS } from './i18n.js';
 import { initCinema } from './cinema.js';
+import { initReviews } from './reviews.js';
 
 /* ───────────── store settings — edit here ───────────── */
 const CONFIG = {
@@ -9,6 +10,9 @@ const CONFIG = {
   // URL qui reçoit la commande en POST JSON (Google Apps Script, YouCan, Zapier, votre API…).
   // Tant qu'elle est vide, le formulaire refuse d'envoyer et le dit clairement.
   orderEndpoint: '',
+  // Numéro WhatsApp de la boutique (format international, ex. 213555123456) — [À CONFIRMER].
+  // Affiche le bouton « envoyez votre avis sur WhatsApp » dans la section avis.
+  whatsapp: '',
 };
 /* ────────────────────────────────────────────────────── */
 
@@ -136,6 +140,7 @@ function initReveal() {
 
 /* ── boot ── */
 initReveal();
+initReviews({ whatsapp: CONFIG.whatsapp, t });
 for (const el of document.querySelectorAll('[data-i18n]')) SOURCE[el.dataset.i18n] ??= el.textContent;
 for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
 document.querySelector('[data-year]').textContent = new Date().getFullYear();

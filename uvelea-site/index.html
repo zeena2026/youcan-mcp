@@ -322,12 +322,18 @@
       </div>
     </section>
 
-    <section class="reviews">
-      <div class="wrap narrow center" data-reveal>
-        <span class="quote-mark" aria-hidden="true">“</span>
-        <h2 class="h2 h2--xl" data-i18n="rv.t">آراء الزبونات</h2>
-        <!-- Only real customer reviews go here. -->
-        <p class="lead" data-i18n="rv.empty">كوني من الأوائل في تجربة UVELEA Eye ومشاركة رأيك.</p>
+    <section class="reviews" data-reviews>
+      <div class="wrap">
+        <header class="sec-head center" data-reveal>
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <h2 class="h2 h2--xl" data-i18n="rv.t">آراء الزبونات</h2>
+        </header>
+        <!-- Real reviews only: filled from assets/data/reviews.json -->
+        <ul class="rv-grid" data-review-grid hidden></ul>
+        <div class="rv-empty center" data-review-empty data-reveal>
+          <p class="lead" data-i18n="rv.empty">كوني من الأوائل في تجربة UVELEA Eye ومشاركة رأيك.</p>
+        </div>
+        <p class="center"><a class="btn btn--ghost" data-review-cta hidden target="_blank" rel="noopener" data-i18n="rv.cta">ابعثيلنا رأيك على واتساب</a></p>
       </div>
     </section>
 

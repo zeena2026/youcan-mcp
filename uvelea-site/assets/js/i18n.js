@@ -82,6 +82,7 @@ export const STRINGS = {
     'cr.4': 'Arrêtez en cas de gêne ou de rougeur persistante.',
     'cr.5': 'Tenir hors de portée des enfants. Ne pas immerger. Nettoyer avec un chiffon sec.',
     'rv.t': 'Avis clientes',
+    'rv.cta': 'Envoyez-nous votre avis sur WhatsApp',
     'rv.empty': 'Soyez parmi les premières à essayer UVELEA Eye et à partager votre avis.',
     'fq.t': 'Questions fréquentes',
     'fq.1.q': 'Comment je paie ?', 'fq.1.a': 'Paiement à la livraison partout en Algérie.',
@@ -179,6 +180,7 @@ export const STRINGS = {
     'cr.4': 'Stop if you feel discomfort or notice lasting redness.',
     'cr.5': 'Keep away from children. Do not immerse. Clean with a dry cloth.',
     'rv.t': 'Customer reviews',
+    'rv.cta': 'Send us your review on WhatsApp',
     'rv.empty': 'Be among the first to try UVELEA Eye and share your review.',
     'fq.t': 'FAQ',
     'fq.1.q': 'How do I pay?', 'fq.1.a': 'Cash on delivery everywhere in Algeria.',
@@ -199,6 +201,7 @@ export const STRINGS = {
     'ft.note': 'A care and relaxation product, not a medical device.',
   },
   ar: {
+    'rv.cta': 'ابعثيلنا رأيك على واتساب',
     // keys that have no element in the HTML
     'of.err': 'يرجى التحقق من الخانات باللون الأحمر.',
     'of.err.net': 'تعذّر إرسال الطلب. حاولي مرة أخرى بعد لحظات.',
