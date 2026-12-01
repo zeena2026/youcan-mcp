@@ -183,11 +183,12 @@ async function lidDecalTexture() {
     g.fillStyle = 'rgba(70,72,78,.9)'; g.fillText(ch, x, 270);
     x += widths[i] + spacing;
   });
-  // black "Eye massager" label, set diagonally in the lower-left area of the lid
+  // black "Eye massager" label
   g.save();
-  g.translate(360, 640);
-  g.rotate(-Math.PI / 3.2);
-  const w = 520, h = 96;
+  // perpendicular to UVELEA, under it, slightly left of centre, reading bottom → top
+  g.translate(440, 650);
+  g.rotate(-Math.PI / 2);
+  const w = 470, h = 96;
   g.fillStyle = '#0b0b0d';
   g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 16); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 3; g.stroke();
