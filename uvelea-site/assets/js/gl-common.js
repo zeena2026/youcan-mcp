@@ -189,24 +189,25 @@ async function lidDecalTexture() {
   const spacing = 42;
   const widths = [...word].map((ch) => g.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + spacing * (word.length - 1);
-  let x = 630 - total / 2;
+  let x = 600 - total / 2;
   [...word].forEach((ch, i) => {
-    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(ch, x + 2, 250 + 2); // light catch on the engraving
-    g.fillStyle = 'rgba(70,72,78,.9)'; g.fillText(ch, x, 250);
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(ch, x + 2, 200 + 2); // light catch on the engraving
+    g.fillStyle = 'rgba(70,72,78,.9)'; g.fillText(ch, x, 200);
     x += widths[i] + spacing;
   });
   // black "Eye massager" label
   g.save();
-  // as on the supplier photo: parallel to the left edge of the lid and close to
-  // it, centred along that edge, text reading from the front toward the back
-  g.translate(250, 560);
+  // as on the supplier photo (front = latch side): parallel to the left edge,
+  // a little left of the middle, starting just behind the front edge and running
+  // toward the back, text reading from the front (bottom) to the back (top)
+  const w = 450, h = 86;
+  g.translate(440, 985 - w / 2);
   g.rotate(-Math.PI / 2);
-  const w = 470, h = 96;
   g.fillStyle = '#0b0b0d';
   g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 16); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 3; g.stroke();
   g.fillStyle = '#f2f2f2';
-  g.font = '400 56px "Jost", sans-serif';
+  g.font = '400 60px "Jost", sans-serif';
   g.textAlign = 'center';
   g.fillText('Eye massager', 0, 3);
   g.restore();
@@ -356,7 +357,7 @@ export function createCase(m, { open = 0 } = {}) {
   shell.position.z = W / 2;
   lid.add(shell);
   const decal = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.24, 1.24),
+    new THREE.PlaneGeometry(1.3, 1.3),
     new THREE.MeshStandardMaterial({ transparent: true, metalness: 0.55, roughness: 0.32 }),
   );
   decal.rotation.x = -Math.PI / 2;
