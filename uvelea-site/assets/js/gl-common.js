@@ -44,7 +44,7 @@ export function brushedTexture() {
   for (let i = 0; i < 2600; i++) {
     const y = Math.random() * 512;
     const l = Math.random() < 0.5;
-    g.strokeStyle = l ? `rgba(255,255,255,${Math.random() * 0.14})` : `rgba(60,64,72,${Math.random() * 0.09})`;
+    g.strokeStyle = l ? `rgba(255,255,255,${Math.random() * 0.08})` : `rgba(60,64,72,${Math.random() * 0.05})`;
     g.lineWidth = Math.random() * 1.2 + 0.2;
     g.beginPath();
     const x = Math.random() * 512;
@@ -92,7 +92,7 @@ export const materials = () => {
   const brushed = brushedTexture();
   return {
     chrome: new THREE.MeshStandardMaterial({ color: 0xe4e6ea, metalness: 1, roughness: 0.14 }),
-    brushed: new THREE.MeshStandardMaterial({ color: 0xdadde2, map: brushed, metalness: 1, roughness: 0.34 }),
+    brushed: new THREE.MeshStandardMaterial({ color: 0xdfe1e5, map: brushed, metalness: 1, roughness: 0.42 }),
     blackInside: new THREE.MeshStandardMaterial({ color: 0x0c0c0f, metalness: 0.1, roughness: 0.7 }),
     // ruby lacquer: clear-coated, deep red, faint inner glow
     face: new THREE.MeshPhysicalMaterial({
@@ -172,27 +172,27 @@ async function lidDecalTexture() {
   try { await document.fonts.load('500 120px "Cormorant Garamond"'); await document.fonts.load('400 60px "Jost"'); } catch {}
   // engraved UVELEA across the upper part of the lid, manually letter-spaced
   const word = 'UVELEA';
-  g.font = '500 112px "Cormorant Garamond", serif';
+  g.font = '500 124px "Cormorant Garamond", serif';
   g.textBaseline = 'middle';
-  const spacing = 48;
+  const spacing = 56;
   const widths = [...word].map((ch) => g.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + spacing * (word.length - 1);
-  let x = 560 - total / 2;
+  let x = 540 - total / 2;
   [...word].forEach((ch, i) => {
-    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(ch, x + 2, 300 + 2); // light catch on the engraving
-    g.fillStyle = 'rgba(70,72,78,.9)'; g.fillText(ch, x, 300);
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(ch, x + 2, 270 + 2); // light catch on the engraving
+    g.fillStyle = 'rgba(70,72,78,.9)'; g.fillText(ch, x, 270);
     x += widths[i] + spacing;
   });
   // black "Eye massager" label, set diagonally in the lower-left area of the lid
   g.save();
-  g.translate(400, 650);
-  g.rotate(-Math.PI / 3.1);
-  const w = 440, h = 88;
+  g.translate(360, 640);
+  g.rotate(-Math.PI / 3.2);
+  const w = 520, h = 96;
   g.fillStyle = '#0b0b0d';
   g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 16); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 3; g.stroke();
   g.fillStyle = '#f2f2f2';
-  g.font = '400 50px "Jost", sans-serif';
+  g.font = '400 56px "Jost", sans-serif';
   g.textAlign = 'center';
   g.fillText('Eye massager', 0, 3);
   g.restore();
@@ -215,7 +215,7 @@ function roundedSquare(size, r) {
 }
 // a soft-edged slab: rounded square in plan, bevelled edges, bottom at y = 0
 // satin metal for the rounded sides; the brushed texture stays on the flat top
-const sideMetal = new THREE.MeshStandardMaterial({ color: 0xd4d7dc, metalness: 1, roughness: 0.3, side: THREE.DoubleSide });
+const sideMetal = new THREE.MeshStandardMaterial({ color: 0xd8dade, metalness: 1, roughness: 0.32, side: THREE.DoubleSide });
 function slab(size, r, height, bevel, mat) {
   const geo = new THREE.ExtrudeGeometry(roundedSquare(size - 2 * bevel, Math.max(0.02, r - bevel)), {
     depth: Math.max(0.001, height - 2 * bevel), bevelEnabled: true,
@@ -278,12 +278,12 @@ function pillow(size, r, h, top, bottom, capMat, sideMat) {
    in its slot and one standing against the lid. */
 export function createCase(m, { open = 0 } = {}) {
   const W = 1.6, R = 0.42;
-  const baseH = 0.17, gap = 0.012, lidH = 0.3, plateauH = 0;
+  const baseH = 0.12, gap = 0.01, lidH = 0.36, plateauH = 0;
   const dark = new THREE.MeshStandardMaterial({ color: 0x2c2e33, metalness: 0.8, roughness: 0.45 });
   const g = new THREE.Group();
 
   // base shell: soft round underneath, straight to the seam
-  g.add(pillow(W, R, baseH, 0.01, 0.06, sideMetal, sideMetal));
+  g.add(pillow(W, R, baseH, 0.01, 0.05, sideMetal, sideMetal));
   // seam between base and lid
   const seam = slab(W - 0.05, R - 0.025, gap + 0.02, 0.004, dark);
   seam.position.y = baseH - 0.01;
@@ -338,11 +338,11 @@ export function createCase(m, { open = 0 } = {}) {
   hinge.position.set(0, baseH + gap, -W / 2);
   const lid = new THREE.Group();
   // one smooth pillow-shaped lid: straight sides, big soft round on top
-  const shell = pillow(W, R, lidH, 0.13, 0.01, m.brushed, sideMetal);
+  const shell = pillow(W, R, lidH, 0.15, 0.01, m.brushed, sideMetal);
   shell.position.z = W / 2;
   lid.add(shell);
   const decal = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.28, 1.28),
+    new THREE.PlaneGeometry(1.24, 1.24),
     new THREE.MeshStandardMaterial({ transparent: true, metalness: 0.55, roughness: 0.32 }),
   );
   decal.rotation.x = -Math.PI / 2;
